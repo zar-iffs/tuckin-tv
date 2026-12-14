@@ -111,8 +111,9 @@ Then on the TV (the app also appears in the apps row):
 
 ## Limitations
 
-- **Tested on one TV only** (TCL 55C655, Google TV). Live streams, premieres and other unusual videos have not been
-  tried; if one offers neither previous nor next, it would be treated as a Short and ask for the PIN.
+- **Tested on one TV only** (TCL 55C655, Google TV). There, normal videos and a live stream played without the PIN
+  screen, and a Short paused, asked for the PIN and resumed after "Allow 30 minutes". Premieres and other unusual
+  videos have not been tried; if one offers neither previous nor next, it would be treated as a Short and ask for the PIN.
 - **Shorts detection is a heuristic** that depends on what the YouTube TV app reports (see above). A YouTube update
   could change it. Only the YouTube TV app is checked.
 - **Pausing is best effort;** some apps ignore it.
