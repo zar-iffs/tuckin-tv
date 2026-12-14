@@ -5,7 +5,9 @@ import android.content.SharedPreferences
 import my.tuckin.tv.logic.GuardState
 import my.tuckin.tv.logic.PinHasher
 import my.tuckin.tv.logic.PinPolicy
+import my.tuckin.tv.logic.Config
 import java.time.Instant
+import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
@@ -76,6 +78,18 @@ class Store(context: Context) {
         p.edit().putBoolean(K_SHORTS_ON, on).apply()
     }
 
+    /** The bedtime a parent picked (one of [Config.bedtimeChoices]); 23:00 until then. */
+    fun bedtime(): LocalTime {
+        val saved = LocalTime.ofSecondOfDay(p.getInt(K_BEDTIME, Config.DEFAULT_BEDTIME.toSecondOfDay()).toLong().coerceIn(0L, 86399L))
+        return if (saved in Config.bedtimeChoices) saved else Config.DEFAULT_BEDTIME
+    }
+
+    fun setBedtime(t: LocalTime) {
+        p.edit().putInt(K_BEDTIME, t.toSecondOfDay()).apply()
+    }
+
+    fun config(): Config = Config.forBedtime(bedtime())
+
     fun setForceLockUntil(t: Instant) {
         p.edit().putLong(K_FORCE_UNTIL, t.epochSecond).apply()
     }
@@ -123,6 +137,7 @@ class Store(context: Context) {
         private const val K_SHORTS_UNTIL = "shorts_until"
         private const val K_NIGHT_ON = "night_lock_on"
         private const val K_SHORTS_ON = "shorts_gate_on"
+        private const val K_BEDTIME = "bedtime_sec"
         private val STAMP: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM HH:mm:ss")
     }
 }

@@ -74,7 +74,7 @@ class TvSwitchRow(
             },
         )
 
-        layoutParams = LayoutParams(Ui.dp(context, widthDp), Ui.dp(context, 60)).apply {
+        layoutParams = LayoutParams(Ui.dp(context, widthDp), Ui.dp(context, 56)).apply {
             setMargins(Ui.dp(context, 6), Ui.dp(context, 4), Ui.dp(context, 6), Ui.dp(context, 4))
         }
         setOnClickListener { onToggle() }

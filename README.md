@@ -12,6 +12,7 @@ A small, open-source app for Google TV / Android TV. No account, no internet acc
   and the kids can keep using your own account.
 - **Only what you want gated.** Normal YouTube videos play as usual; only Shorts ask for a parent PIN.
 - **One PIN for both parents,** for the Shorts gate and the night lock.
+- **A bedtime you choose.** Pick anything from 21:00 to 23:30 in the app (PIN needed); the reminders follow.
 - **Parent choices instead of a hard stop.** Allow Shorts for 30 minutes or 1 hour; remind again in 30 minutes,
   1 hour, or switch the night lock off for the night.
 - **Private.** No account, no internet permission, no ads. The code is here to read.
@@ -30,8 +31,9 @@ Taken on a 4K Google TV (TCL 55C655). The TV draws its interface at 1920x1080, s
 ## What it does
 
 **Night lock**
-- Reminder banners at 22:00 and 22:30: "The TV will lock at 23:00".
-- From 23:00 to 06:00 it pauses playback and puts a PIN screen over whatever is on.
+- Reminder banners 60 and 30 minutes before bedtime (22:00 and 22:30 with the default 23:00 bedtime),
+  for example "The TV will lock at 23:00 (in 30 min)."
+- From bedtime to 06:00 it pauses playback and puts a PIN screen over whatever is on.
 - After a correct PIN a parent chooses: remind again in 30 minutes, remind again in 1 hour,
   or off for the rest of the night (until 06:00).
 
@@ -43,14 +45,17 @@ Taken on a 4K Google TV (TCL 55C655). The TV draws its interface at 1920x1080, s
 **Settings screen**
 - Two switches, "Night lock" and "Shorts gate", styled like Android TV's own settings.
   Turning one off needs the PIN; turning one on does not.
+- A **Bedtime** button: a parent picks 21:00, 21:30, 22:00, 22:30, 23:00 (default) or 23:30 after entering the PIN.
+  The reminders follow automatically. Handy for a stricter night, such as before exams. The wake-up time stays 06:00.
 - Status lines (is the service running, is the night lock paused and until when, what YouTube last
   reported) to help when something does not behave as expected.
 
 One PIN (4 to 8 digits), stored only as a salted PBKDF2 hash. Five wrong tries in a row lock the pad
 for 5 minutes, then 10, 20, 40 and 60.
 
-All times, snooze lengths and Shorts allowances are in
+The wake-up time, snooze lengths and Shorts allowances are in
 [`Config.kt`](app/src/main/java/my/tuckin/tv/logic/Config.kt). Times use the TV's own clock and time zone.
+The bedtime is one setting for every night; there is no per-weekday schedule yet.
 
 ## How it works, and what it can see
 
@@ -76,12 +81,12 @@ Nothing leaves the device: the app declares no internet permission.
 ## Install
 
 Download the ready-made APK, no need to build it yourself:
-[`releases/TuckInTV-0.4.3.apk`](releases/TuckInTV-0.4.3.apk)
-(SHA-256 `58ea5366bbdf4d63ff0d5e79b15754944bd78d650b4883d0e1e98105c4d1460d`). Then, from a computer in the same folder:
+[`releases/TuckInTV-0.5.0.apk`](releases/TuckInTV-0.5.0.apk)
+(SHA-256 `e177424dc882bfa58580795897352c0cbb1573bd8b0e4116422aab9b671cada8`). Then, from a computer in the same folder:
 
 ```
 adb connect <TV-IP>:5555
-adb install -r TuckInTV-0.4.3.apk
+adb install -r TuckInTV-0.5.0.apk
 adb shell am start -n my.tuckin.tv/.SetupActivity
 ```
 
@@ -120,8 +125,8 @@ worked (or paste the output), then give the next one. Keep it short and plain.
 
 Facts to use, please do not invent others:
 - Package: my.tuckin.tv. The app has no internet permission.
-- The APK to install is releases/TuckInTV-0.4.3.apk in the repo (download it first).
-- Install: adb connect <TV-IP>:5555, then adb install -r TuckInTV-0.4.3.apk, then
+- The APK to install is releases/TuckInTV-0.5.0.apk in the repo (download it first).
+- Install: adb connect <TV-IP>:5555, then adb install -r TuckInTV-0.5.0.apk, then
   adb shell am start -n my.tuckin.tv/.SetupActivity
 - On the TV, in the app: Set or change PIN (enter it twice).
 - Accessibility service (night lock): Settings > Accessibility > Tuck-In TV > On. If Android

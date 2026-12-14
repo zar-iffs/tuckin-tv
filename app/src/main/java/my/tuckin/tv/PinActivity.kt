@@ -26,7 +26,7 @@ import java.time.ZonedDateTime
 class PinActivity : Activity() {
 
     private enum class Stage {
-        ENTER_LOCK, ENTER_SHORTS, ENTER_TOGGLE, ENTER_TEST, SET_OLD, SET_NEW, SET_CONFIRM, CHOICE, SHORTS_CHOICE, TEST_OK
+        ENTER_LOCK, ENTER_SHORTS, ENTER_TOGGLE, ENTER_BEDTIME, ENTER_TEST, SET_OLD, SET_NEW, SET_CONFIRM, CHOICE, SHORTS_CHOICE, BEDTIME_CHOICE, TEST_OK
     }
 
     private lateinit var store: Store
@@ -77,6 +77,7 @@ class PinActivity : Activity() {
             MODE_TEST -> Stage.ENTER_TEST
             MODE_SHORTS -> Stage.ENTER_SHORTS
             MODE_TOGGLE -> Stage.ENTER_TOGGLE
+            MODE_BEDTIME -> Stage.ENTER_BEDTIME
             MODE_SET -> if (store.hasPin()) Stage.SET_OLD else Stage.SET_NEW
             else -> Stage.ENTER_LOCK
         }
@@ -143,6 +144,7 @@ class PinActivity : Activity() {
         when (stage) {
             Stage.CHOICE -> renderChoice()
             Stage.SHORTS_CHOICE -> renderShortsChoice()
+            Stage.BEDTIME_CHOICE -> renderBedtimeChoice()
             Stage.TEST_OK -> renderTestOk()
             else -> renderKeypad()
         }
@@ -153,6 +155,8 @@ class PinActivity : Activity() {
             Stage.ENTER_LOCK -> "TV is locked for tonight" to "Parents: enter the PIN to continue"
             Stage.ENTER_TOGGLE ->
                 "Parent PIN needed" to "Enter the PIN to turn off ${toggleLabel()}. Back = cancel."
+            Stage.ENTER_BEDTIME ->
+                "Parent PIN needed" to "Enter the PIN to change the bedtime. Back = cancel."
             Stage.ENTER_SHORTS ->
                 "Shorts need a parent PIN" to "Parents: enter the PIN to allow Shorts. Back = leave."
             Stage.ENTER_TEST -> "Test of the night lock" to "Enter the PIN"
@@ -249,6 +253,27 @@ class PinActivity : Activity() {
         first?.post { first.requestFocus() }
     }
 
+    private fun renderBedtimeChoice() {
+        root.addView(Ui.text(this, "PIN accepted", 34f).apply { gravity = Gravity.CENTER })
+        root.addView(Ui.text(this, "The TV locks at bedtime; reminders 60 and 30 min before. Back = cancel.", 18f, 0xFFB0B8C0.toInt()).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, Ui.dp(this@PinActivity, 8), 0, Ui.dp(this@PinActivity, 16))
+        })
+        val current = store.bedtime()
+        var focus: Button? = null
+        for (time in Config.bedtimeChoices) {
+            val label = if (time == current) "$time (now)" else time.toString()
+            val button = Ui.button(this, label, 360, 44, 20f) {
+                store.setBedtime(time)
+                store.note("setting", "bedtime set to $time (PIN entered)")
+                finish()
+            }
+            if (time == current) focus = button
+            root.addView(button)
+        }
+        focus?.post { focus.requestFocus() }
+    }
+
     private fun toggleLabel(): String = if (toggleKey == KEY_SHORTS) "the Shorts gate" else "the night lock"
 
     private fun durationText(minutes: Long): String = when {
@@ -271,7 +296,7 @@ class PinActivity : Activity() {
     // ---- Input -------------------------------------------------------------------------------
 
     private fun isEntryStage() =
-        stage != Stage.CHOICE && stage != Stage.SHORTS_CHOICE && stage != Stage.TEST_OK
+        stage != Stage.CHOICE && stage != Stage.SHORTS_CHOICE && stage != Stage.BEDTIME_CHOICE && stage != Stage.TEST_OK
 
     private fun onKey(key: String) {
         when (key) {
@@ -306,7 +331,7 @@ class PinActivity : Activity() {
     private fun submit() {
         val pin = entry.toString()
         when (stage) {
-            Stage.ENTER_LOCK, Stage.ENTER_SHORTS, Stage.ENTER_TOGGLE, Stage.ENTER_TEST, Stage.SET_OLD -> verify(pin)
+            Stage.ENTER_LOCK, Stage.ENTER_SHORTS, Stage.ENTER_TOGGLE, Stage.ENTER_BEDTIME, Stage.ENTER_TEST, Stage.SET_OLD -> verify(pin)
             Stage.SET_NEW -> {
                 if (!PinPolicy.isValid(pin)) {
                     fail("Use 4 to 8 digits")
@@ -364,6 +389,7 @@ class PinActivity : Activity() {
             }
             stage = when (stage) {
                 Stage.ENTER_SHORTS -> Stage.SHORTS_CHOICE
+                Stage.ENTER_BEDTIME -> Stage.BEDTIME_CHOICE
                 Stage.ENTER_LOCK -> Stage.CHOICE
                 Stage.ENTER_TEST -> Stage.TEST_OK
                 else -> Stage.SET_NEW // SET_OLD
@@ -410,6 +436,7 @@ class PinActivity : Activity() {
         const val MODE_SET = "set"
         const val MODE_SHORTS = "shorts"
         const val MODE_TOGGLE = "toggle"
+        const val MODE_BEDTIME = "bedtime"
         const val EXTRA_KEY = "key"
         const val EXTRA_VALUE = "value"
         const val KEY_NIGHT = "night"

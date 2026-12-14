@@ -26,14 +26,14 @@ import java.time.ZonedDateTime
 
 /**
  * Watches which window is in front and, during the night window, puts the PIN screen on top.
- * It also shows the 22:00 / 22:30 reminders. It reads no screen content (no content access).
+ * It also shows the reminders (60 and 30 minutes before bedtime). It reads no screen content (no content access).
  *
  * If anything here fails, the failure is noted for the setup screen and the TV is left usable.
  */
 class TuckInService : AccessibilityService() {
 
     private val handler = Handler(Looper.getMainLooper())
-    private val config = Config()
+    private val config: Config get() = store.config()
     private lateinit var store: Store
     private var lastLaunchAt = 0L
     private var lastShortsAt = 0L

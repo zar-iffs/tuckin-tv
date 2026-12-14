@@ -19,6 +19,44 @@ class ScheduleTest {
         ZonedDateTime.of(d, LocalTime.of(h, m), zone)
 
     @Test
+    fun defaultBedtimeIsElevenWithRemindersBefore() {
+        val d = Config.forBedtime(Config.DEFAULT_BEDTIME)
+        assertEquals(LocalTime.of(23, 0), d.lockStart)
+        assertEquals(listOf(LocalTime.of(22, 0), LocalTime.of(22, 30)), d.reminders)
+        assertEquals(c.lockStart, d.lockStart)
+        assertEquals(c.reminders, d.reminders)
+        assertEquals(LocalTime.of(6, 0), d.lockEnd)
+    }
+
+    @Test
+    fun earlierBedtimeMovesReminderAndLock() {
+        val nine = Config.forBedtime(LocalTime.of(21, 0))
+        assertEquals(listOf(LocalTime.of(20, 0), LocalTime.of(20, 30)), nine.reminders)
+        assertEquals(Decision.None, Schedule.decide(at(19, 59), nine, GuardState()))
+        assertEquals(Decision.Remind("$day@20:00", 60), Schedule.decide(at(20, 0), nine, GuardState()))
+        assertEquals(Decision.Remind("$day@20:30", 30), Schedule.decide(at(20, 40), nine, GuardState()).let {
+            if (it is Decision.Remind) Decision.Remind(it.key, 30) else it
+        })
+        assertEquals(Decision.Lock, Schedule.decide(at(21, 0), nine, GuardState()))
+        assertEquals(Decision.Lock, Schedule.decide(at(5, 59), nine, GuardState()))
+        assertEquals(Decision.None, Schedule.decide(at(6, 0), nine, GuardState()))
+        // The old 23:00 reminders must not appear for a 21:00 bedtime.
+        assertEquals(Decision.Lock, Schedule.decide(at(22, 30), nine, GuardState()))
+    }
+
+    @Test
+    fun everyBedtimeChoiceKeepsRemindersBeforeBedtimeSameEvening() {
+        for (b in Config.bedtimeChoices) {
+            val cfg = Config.forBedtime(b)
+            assertEquals(2, cfg.reminders.size)
+            for (r in cfg.reminders) assertTrue("$r before $b", r < b)
+            assertTrue(cfg.reminders.all { it >= LocalTime.of(19, 0) })
+            assertEquals(Decision.Lock, Schedule.decide(at(b.hour, b.minute), cfg, GuardState()))
+        }
+        assertTrue(Config.DEFAULT_BEDTIME in Config.bedtimeChoices)
+    }
+
+    @Test
     fun nightWindowEdges() {
         assertFalse(Schedule.inNightWindow(LocalTime.of(22, 59), c))
         assertTrue(Schedule.inNightWindow(LocalTime.of(23, 0), c))

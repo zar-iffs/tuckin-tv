@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
 import android.view.Gravity
+import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -25,11 +26,12 @@ import java.time.format.DateTimeFormatter
 class SetupActivity : Activity() {
 
     private lateinit var store: Store
-    private val config = Config()
+    private val config: Config get() = store.config()
     private lateinit var status: TextView
     private lateinit var content: LinearLayout
     private lateinit var nightRow: TvSwitchRow
     private lateinit var shortsRow: TvSwitchRow
+    private lateinit var bedtimeButton: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,10 +41,10 @@ class SetupActivity : Activity() {
         // status lines on the left, the four buttons on the right.
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(Ui.dp(this@SetupActivity, 48), Ui.dp(this@SetupActivity, 24), Ui.dp(this@SetupActivity, 48), Ui.dp(this@SetupActivity, 24))
+            setPadding(Ui.dp(this@SetupActivity, 48), Ui.dp(this@SetupActivity, 12), Ui.dp(this@SetupActivity, 48), Ui.dp(this@SetupActivity, 12))
             setBackgroundColor(Ui.BACKGROUND)
         }
-        content.addView(Ui.text(this, "Tuck-In TV", 30f))
+        content.addView(Ui.text(this, "Tuck-In TV", 28f))
 
         val body = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         status = Ui.text(this, "", 16f, 0xFFB0B8C0.toInt()).apply {
@@ -61,7 +63,7 @@ class SetupActivity : Activity() {
         content.addView(body)
 
         nightRow = TvSwitchRow(
-            this, "Night lock", "Reminders, then lock ${config.lockStart} to ${config.lockEnd}", 340,
+            this, "Night lock", "Reminders, then lock until ${config.lockEnd}", 340,
         ) { requestChange(PinActivity.KEY_NIGHT, !store.nightLockEnabled()) }
         shortsRow = TvSwitchRow(
             this, "Shorts gate", "Parent PIN to watch YouTube Shorts", 340,
@@ -69,13 +71,16 @@ class SetupActivity : Activity() {
         buttons.addView(nightRow)
         buttons.addView(shortsRow)
 
-        val setPin = Ui.button(this, "Set or change PIN", 340, 46, 20f) {
+        bedtimeButton = Ui.button(this, "", 340, 40, 20f) { changeBedtime() }
+        buttons.addView(bedtimeButton)
+
+        val setPin = Ui.button(this, "Set or change PIN", 340, 40, 20f) {
             startActivity(Intent(this, PinActivity::class.java).putExtra(PinActivity.EXTRA_MODE, PinActivity.MODE_SET))
         }
-        val test = Ui.button(this, "Test the lock screen", 340, 46, 20f) {
+        val test = Ui.button(this, "Test the lock screen", 340, 40, 20f) {
             startActivity(Intent(this, PinActivity::class.java).putExtra(PinActivity.EXTRA_MODE, PinActivity.MODE_TEST))
         }
-        val arm = Ui.button(this, "Arm a real test lock (5 min)", 340, 46, 20f) {
+        val arm = Ui.button(this, "Arm a real test lock (5 min)", 340, 40, 20f) {
             if (!store.hasPin()) {
                 Toast.makeText(this, "Set a PIN first", Toast.LENGTH_LONG).show()
             } else if (!serviceEnabled()) {
@@ -91,10 +96,10 @@ class SetupActivity : Activity() {
                 status.text = statusText()
             }
         }
-        val access = Ui.button(this, "Open Accessibility settings", 340, 46, 20f) {
+        val access = Ui.button(this, "Open Accessibility settings", 340, 40, 20f) {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
-        val notif = Ui.button(this, "Open notification access", 340, 46, 20f) {
+        val notif = Ui.button(this, "Open notification access", 340, 40, 20f) {
             try {
                 startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
             } catch (_: Throwable) {
@@ -122,6 +127,7 @@ class SetupActivity : Activity() {
     private fun refresh() {
         nightRow.checked = store.nightLockEnabled()
         shortsRow.checked = store.shortsGateEnabled()
+        bedtimeButton.text = "Bedtime: ${store.bedtime()}"
         status.text = statusText()
     }
 
@@ -141,6 +147,21 @@ class SetupActivity : Activity() {
             PinActivity.KEY_SHORTS -> store.setShortsGateEnabled(newValue)
         }
         store.note("setting", "$key switch turned ${if (newValue) "on" else "off"}")
+        refresh()
+    }
+
+    /** Changing the bedtime needs the parent PIN once a PIN is set; before that it just steps to the next choice. */
+    private fun changeBedtime() {
+        if (store.hasPin()) {
+            startActivity(
+                Intent(this, PinActivity::class.java).putExtra(PinActivity.EXTRA_MODE, PinActivity.MODE_BEDTIME),
+            )
+            return
+        }
+        val choices = Config.bedtimeChoices
+        val next = choices[(choices.indexOf(store.bedtime()) + 1) % choices.size]
+        store.setBedtime(next)
+        store.note("setting", "bedtime set to $next")
         refresh()
     }
 
