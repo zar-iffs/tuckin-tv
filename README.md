@@ -12,7 +12,7 @@ A small, open-source app for Google TV / Android TV. No account, no internet acc
 |---|---|
 | ![Settings screen with the Night lock and Shorts gate switches](docs/screenshots/settings.png) | ![PIN screen shown when a Short starts](docs/screenshots/shorts-pin.png) |
 
-Taken on a 1080p Google TV. The settings screen shows the two switches, the status lines and the buttons.
+Taken on a 4K Google TV (TCL 55C655). The TV draws its interface at 1920x1080, so the screenshots are 1080p. The settings screen shows the two switches, the status lines and the buttons.
 
 ## What it does
 
