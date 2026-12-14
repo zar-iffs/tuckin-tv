@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tuck-In TV</string>
+    <string name="service_label">Tuck-In TV</string>
+    <string name="service_desc">Locks the TV with a parent PIN at night. It only sees which app is in front; it does not read what is on screen.</string>
+    <string name="watcher_label">Tuck-In TV (YouTube Shorts check)</string>
+    <string name="reminder_text">The TV will lock at %1$s (in %2$d min).</string>
+</resources>

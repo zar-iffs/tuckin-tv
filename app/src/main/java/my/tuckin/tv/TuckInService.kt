@@ -1,0 +1,227 @@
+package my.tuckin.tv
+
+import android.accessibilityservice.AccessibilityService
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.graphics.Color
+import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
+import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.WindowManager
+import android.view.accessibility.AccessibilityEvent
+import android.widget.TextView
+import android.widget.Toast
+import my.tuckin.tv.logic.Config
+import my.tuckin.tv.logic.Decision
+import my.tuckin.tv.logic.Schedule
+import java.time.ZonedDateTime
+
+/**
+ * Watches which window is in front and, during the night window, puts the PIN screen on top.
+ * It also shows the 22:00 / 22:30 reminders. It reads no screen content (no content access).
+ *
+ * If anything here fails, the failure is noted for the setup screen and the TV is left usable.
+ */
+class TuckInService : AccessibilityService() {
+
+    private val handler = Handler(Looper.getMainLooper())
+    private val config = Config()
+    private lateinit var store: Store
+    private var lastLaunchAt = 0L
+    private var lastShortsAt = 0L
+
+    private val tick = object : Runnable {
+        override fun run() {
+            evaluate(null)
+            handler.postDelayed(this, TICK_MS)
+        }
+    }
+
+    private val screenOn = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            evaluate(null)
+        }
+    }
+
+    override fun onServiceConnected() {
+        store = Store(this)
+        store.note("service", "connected")
+        instance = this
+        registerReceiver(screenOn, IntentFilter(Intent.ACTION_SCREEN_ON))
+        handler.removeCallbacks(tick)
+        handler.post(tick)
+    }
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event == null || event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        val pkg = event.packageName?.toString() ?: return
+        if (isIgnored(pkg)) return
+        store.note("event", pkg)
+        evaluate(pkg)
+    }
+
+    override fun onInterrupt() {}
+
+    override fun onDestroy() {
+        if (instance === this) instance = null
+        handler.removeCallbacksAndMessages(null)
+        try {
+            unregisterReceiver(screenOn)
+        } catch (_: Exception) {
+        }
+        super.onDestroy()
+    }
+
+    private fun isIgnored(pkg: String): Boolean =
+        pkg == packageName ||
+            pkg == "com.android.systemui" ||
+            pkg.contains("dream", ignoreCase = true) ||
+            pkg.contains("screensaver", ignoreCase = true)
+
+    private fun evaluate(frontPackage: String?) {
+        try {
+            val power = getSystemService(Context.POWER_SERVICE) as PowerManager
+            if (!power.isInteractive) return
+            if (!store.hasPin()) return // no PIN set yet, so nothing can be locked
+
+            val now = ZonedDateTime.now()
+            when (val decision = Schedule.decide(now, config, store.state())) {
+                is Decision.None -> Unit
+                is Decision.Remind -> {
+                    val shown = Schedule.pruneReminders(store.state().remindersShown, now) + decision.key
+                    store.setReminders(shown)
+                    val mins = decision.minutesToLock
+                    showBanner(
+                        getString(R.string.reminder_text, config.lockStart.toString(), mins)
+                    )
+                }
+                is Decision.Lock -> lockNow(frontPackage)
+            }
+        } catch (t: Throwable) {
+            store.note("error", "${t.javaClass.simpleName}: ${t.message}")
+        }
+    }
+
+    /** Called by [MediaWatcher] on the main thread: put the Shorts PIN screen over YouTube. */
+    private fun shortsGate(info: String) {
+        try {
+            if (!store.hasPin() || !store.shortsGateEnabled() || store.shortsAllowed()) return
+            if (PinActivity.visible) return
+            // At night the night lock owns the screen; it pauses and covers YouTube too.
+            if (Schedule.decide(ZonedDateTime.now(), config, store.state()) is Decision.Lock) return
+            val nowMs = System.currentTimeMillis()
+            if (nowMs - lastShortsAt < MIN_RELAUNCH_MS) return
+            lastShortsAt = nowMs
+
+            val intent = Intent(this, PinActivity::class.java)
+                .putExtra(PinActivity.EXTRA_MODE, PinActivity.MODE_SHORTS)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            startActivity(intent)
+            store.note("shorts", "PIN screen requested ($info)")
+            handler.postDelayed({
+                if (!PinActivity.visible) {
+                    store.note("shorts", "PIN screen requested but did not appear (blocked?)")
+                }
+            }, 2500)
+        } catch (t: Throwable) {
+            store.note("shorts", "launch FAILED: ${t.javaClass.simpleName}: ${t.message}")
+        }
+    }
+
+    private fun lockNow(frontPackage: String?) {
+        // A Shorts PIN screen does not stop the night lock from taking over.
+        if (PinActivity.visible && PinActivity.currentMode != PinActivity.MODE_SHORTS) return
+        val nowMs = System.currentTimeMillis()
+        if (nowMs - lastLaunchAt < MIN_RELAUNCH_MS) return
+        lastLaunchAt = nowMs
+
+        pauseMedia()
+        try {
+            val intent = Intent(this, PinActivity::class.java)
+                .putExtra(PinActivity.EXTRA_MODE, PinActivity.MODE_LOCK)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            startActivity(intent)
+            store.note("lock", "launch requested (front: ${frontPackage ?: "tick"})")
+            handler.postDelayed({
+                if (!PinActivity.visible) {
+                    store.note("lock", "launch requested but screen did not appear (blocked?)")
+                }
+            }, 2500)
+        } catch (t: Throwable) {
+            store.note("lock", "launch FAILED: ${t.javaClass.simpleName}: ${t.message}")
+        }
+    }
+
+    private fun pauseMedia() {
+        try {
+            val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PAUSE))
+            audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PAUSE))
+        } catch (_: Throwable) {
+        }
+    }
+
+    /** A banner at the top of the screen for a few seconds; falls back to a Toast. */
+    private fun showBanner(text: String) {
+        try {
+            val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+            val view = TextView(this).apply {
+                this.text = text
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
+                setTextColor(Color.WHITE)
+                setPadding(56, 28, 56, 28)
+                background = GradientDrawable().apply {
+                    setColor(0xE6202020.toInt())
+                    cornerRadius = 28f
+                }
+            }
+            val lp = WindowManager.LayoutParams(
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                    WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                PixelFormat.TRANSLUCENT,
+            ).apply {
+                gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                y = 48
+            }
+            wm.addView(view, lp)
+            store.note("banner", text)
+            handler.postDelayed({
+                try {
+                    wm.removeView(view)
+                } catch (_: Exception) {
+                }
+            }, BANNER_MS)
+        } catch (t: Throwable) {
+            store.note("banner", "overlay failed (${t.javaClass.simpleName}), used toast")
+            Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    companion object {
+        @Volatile
+        private var instance: TuckInService? = null
+
+        /** Used by [MediaWatcher] (same process, main thread). False if this service is not running. */
+        fun showShortsGate(info: String): Boolean {
+            val s = instance ?: return false
+            s.shortsGate(info)
+            return true
+        }
+
+        private const val TICK_MS = 20_000L
+        private const val MIN_RELAUNCH_MS = 2_000L
+        private const val BANNER_MS = 12_000L
+    }
+}

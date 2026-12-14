@@ -1,0 +1,134 @@
+# Tuck-In TV
+
+Tucks your Android TV in at bedtime and keeps YouTube Shorts behind a parent PIN.
+
+A small, open-source app for Google TV / Android TV. No account, no internet access, no ads.
+
+## What it does
+
+**Night lock**
+- Reminder banners at 22:00 and 22:30: "The TV will lock at 23:00".
+- From 23:00 to 06:00 it pauses playback and puts a PIN screen over whatever is on.
+- After a correct PIN a parent chooses: remind again in 30 minutes, remind again in 1 hour,
+  or off for the rest of the night (until 06:00).
+
+**Shorts gate**
+- When the YouTube TV app plays a Short, it is paused and a PIN screen appears.
+- After a correct PIN a parent chooses to allow Shorts for 30 minutes or 1 hour.
+  Back on the PIN screen goes to the home screen and leaves the Short paused.
+
+**Settings screen**
+- Two switches, "Night lock" and "Shorts gate", styled like Android TV's own settings.
+  Turning one off needs the PIN; turning one on does not.
+- Status lines (is the service running, is the night lock paused and until when, what YouTube last
+  reported) to help when something does not behave as expected.
+
+One PIN (4 to 8 digits), stored only as a salted PBKDF2 hash. Five wrong tries in a row lock the pad
+for 5 minutes, then 10, 20, 40 and 60.
+
+All times, snooze lengths and Shorts allowances are in
+[`Config.kt`](app/src/main/java/my/tuckin/tv/logic/Config.kt). Times use the TV's own clock and time zone.
+
+## How it works, and what it can see
+
+| Part | Permission | What it sees |
+|---|---|---|
+| Night lock | Accessibility service | Which app is in front (window changes only). It does not read screen content. |
+| Shorts gate | Notification access | What the YouTube TV app reports as "now playing": playing or paused, and which buttons it offers. It never reads a notification. |
+
+YouTube TV draws its own screen, so the screen cannot be read to spot a Short. Instead the Shorts gate uses a
+measured rule: a **playing** YouTube session that offers **neither previous nor next** is a Short. On the test TV a
+Short reported 334 for its available actions and a normal video 382 (the same plus previous and next).
+The rule is a heuristic. A normal video that offers neither would ask for the PIN; a Short that offers them would
+slip through. YouTube can change this in an update. "Last YouTube reading" on the settings screen shows exactly what
+was reported, which is useful for tuning.
+
+Nothing leaves the device: the app declares no internet permission.
+
+## Requirements
+
+- Android TV or Google TV on Android 8.0 or newer. Developed and tested on one TV (TCL 55C655, Google TV).
+- A computer with `adb`, on the same network as the TV (Developer options and network debugging on).
+
+## Install
+
+```
+adb connect <TV-IP>:5555
+adb install -r app-release.apk
+adb shell am start -n my.tuckin.tv/.SetupActivity
+```
+
+Then on the TV (the app also appears in the apps row):
+
+1. **Set or change PIN**: enter a PIN twice.
+2. **Accessibility service**: Settings > Accessibility > Tuck-In TV > On. Or with adb, only if the value is empty:
+   ```
+   adb shell settings get secure enabled_accessibility_services
+   adb shell settings put secure enabled_accessibility_services my.tuckin.tv/my.tuckin.tv.TuckInService
+   adb shell settings put secure accessibility_enabled 1
+   ```
+   If the first command prints anything other than `null` or a blank line, add
+   `:my.tuckin.tv/my.tuckin.tv.TuckInService` to the end of the existing value instead of replacing it.
+   If Android says "restricted setting", open Settings > Apps > Tuck-In TV > menu > "Allow restricted settings".
+3. **Notification access** (for the Shorts gate):
+   ```
+   adb shell settings get secure enabled_notification_listeners
+   adb shell cmd notification allow_listener my.tuckin.tv/my.tuckin.tv.MediaWatcher
+   ```
+   `allow_listener` adds to the list; it does not overwrite other apps' entries.
+4. The settings screen should show: PIN set, Service ON, Night lock ON, Shorts gate ON.
+
+## Try it before relying on it
+
+- **Test the lock screen** checks the PIN pad (remote number keys and the on-screen keypad).
+- **Arm a real test lock (5 min)** locks within about 20 seconds over whatever is on screen. A correct PIN ends it.
+  It still works with the night lock switched off.
+- Play a Short and a normal video to see the Shorts gate. Check once that the 23:00 lock still appears after the
+  TV has been in standby (not yet verified on every TV).
+
+## Not covered
+
+- HDMI inputs, live TV and the TV's own power button sit outside Android, so they cannot be locked.
+- Someone who can open Settings can switch the services off. At night Settings is locked too, but not during the day.
+- Pausing is best effort; some apps ignore it. Only the YouTube TV app is checked for Shorts.
+- This is a family tool, not a security product. It is not affiliated with Google or YouTube.
+
+## If something goes wrong
+
+- Turn the Shorts gate off with its switch, or: `adb shell cmd notification disallow_listener my.tuckin.tv/my.tuckin.tv.MediaWatcher`
+- Remove everything: `adb uninstall my.tuckin.tv` (this also clears the PIN).
+- If the accessibility setting was empty before you installed:
+  `adb shell settings delete secure enabled_accessibility_services`
+- Forgotten PIN: uninstall and reinstall.
+
+## Build
+
+```
+./gradlew testDebugUnitTest assembleRelease
+```
+
+Needs JDK 17 and the Android SDK (platform 34). The APK is `app/build/outputs/apk/release/app-release.apk`.
+
+**Signing.** Put your own key next to the project and describe it in `keystore.properties`
+(both are ignored by git):
+
+```
+storeFile=my.keystore
+storePassword=...
+keyAlias=...
+keyPassword=...
+```
+
+With the same key, a newer build installs over an older one with `adb install -r`. Without `keystore.properties`
+the release build is signed with the standard Android debug key, which is fine for trying it out.
+
+## Project layout
+
+- `logic/`: plain Kotlin with unit tests: schedule, PIN hashing and lock-out, the Shorts rule.
+- `TuckInService`: the accessibility service (night lock, reminders, launches the PIN screen).
+- `MediaWatcher`: the notification listener that reads YouTube's playback state.
+- `PinActivity`, `SetupActivity`, `TvSwitch`, `Ui`: the screens, built in code for D-pad use.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
