@@ -21,8 +21,8 @@ android {
         applicationId = "my.tuckin.tv"
         minSdk = 26
         targetSdk = 34
-        versionCode = 13
-        versionName = "0.5.1"
+        versionCode = 14
+        versionName = "0.5.2"
     }
 
     signingConfigs {

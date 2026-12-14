@@ -81,12 +81,12 @@ Nothing leaves the device: the app declares no internet permission.
 ## Install
 
 Download the ready-made APK, no need to build it yourself:
-[`releases/TuckInTV-0.5.1.apk`](releases/TuckInTV-0.5.1.apk)
-(SHA-256 `aba864c7f239b05fbe814d60f1874dfcc7e82e209d112ee8a663d2e3a813b2d0`). Then, from a computer in the same folder:
+[`releases/TuckInTV-0.5.2.apk`](releases/TuckInTV-0.5.2.apk)
+(SHA-256 `b7e7992718b198e5c66f1332adf7baf52b237de748076c5d781dfd1b89250c78`). Then, from a computer in the same folder:
 
 ```
 adb connect <TV-IP>:5555
-adb install -r TuckInTV-0.5.1.apk
+adb install -r TuckInTV-0.5.2.apk
 adb shell am start -n my.tuckin.tv/.SetupActivity
 ```
 
@@ -125,8 +125,8 @@ worked (or paste the output), then give the next one. Keep it short and plain.
 
 Facts to use, please do not invent others:
 - Package: my.tuckin.tv. The app has no internet permission.
-- The APK to install is releases/TuckInTV-0.5.1.apk in the repo (download it first).
-- Install: adb connect <TV-IP>:5555, then adb install -r TuckInTV-0.5.1.apk, then
+- The APK to install is releases/TuckInTV-0.5.2.apk in the repo (download it first).
+- Install: adb connect <TV-IP>:5555, then adb install -r TuckInTV-0.5.2.apk, then
   adb shell am start -n my.tuckin.tv/.SetupActivity
 - On the TV, in the app: Set or change PIN (enter it twice).
 - Accessibility service (night lock): Settings > Accessibility > Tuck-In TV > On. If Android

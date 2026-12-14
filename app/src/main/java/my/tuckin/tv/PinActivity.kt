@@ -262,7 +262,7 @@ class PinActivity : Activity() {
         val current = store.bedtime()
         var focus: Button? = null
         for (time in Config.bedtimeChoices) {
-            val label = if (time == current) "$time (now)" else time.toString()
+            val label = if (time == current) "$time (current)" else time.toString()
             val button = Ui.button(this, label, 360, 44, 20f) {
                 store.setBedtime(time)
                 store.note("setting", "bedtime set to $time (PIN entered)")
