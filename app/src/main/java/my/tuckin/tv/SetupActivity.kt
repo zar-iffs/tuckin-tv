@@ -71,35 +71,19 @@ class SetupActivity : Activity() {
         buttons.addView(nightRow)
         buttons.addView(shortsRow)
 
-        bedtimeButton = Ui.button(this, "", 340, 40, 20f) { changeBedtime() }
+        bedtimeButton = Ui.button(this, "", 340, 44, 20f) { changeBedtime() }
         buttons.addView(bedtimeButton)
 
-        val setPin = Ui.button(this, "Set or change PIN", 340, 40, 20f) {
+        val setPin = Ui.button(this, "Set or change PIN", 340, 44, 20f) {
             startActivity(Intent(this, PinActivity::class.java).putExtra(PinActivity.EXTRA_MODE, PinActivity.MODE_SET))
         }
-        val test = Ui.button(this, "Test the lock screen", 340, 40, 20f) {
+        val test = Ui.button(this, "Test the lock screen", 340, 44, 20f) {
             startActivity(Intent(this, PinActivity::class.java).putExtra(PinActivity.EXTRA_MODE, PinActivity.MODE_TEST))
         }
-        val arm = Ui.button(this, "Arm a real test lock (5 min)", 340, 40, 20f) {
-            if (!store.hasPin()) {
-                Toast.makeText(this, "Set a PIN first", Toast.LENGTH_LONG).show()
-            } else if (!serviceEnabled()) {
-                Toast.makeText(this, "Turn the service on first", Toast.LENGTH_LONG).show()
-            } else {
-                store.setForceLockUntil(Instant.now().plusSeconds(300))
-                store.note("lock", "test lock armed")
-                Toast.makeText(
-                    this,
-                    "Armed. The lock should appear within about 20 seconds, over whatever is on screen.",
-                    Toast.LENGTH_LONG,
-                ).show()
-                status.text = statusText()
-            }
-        }
-        val access = Ui.button(this, "Open Accessibility settings", 340, 40, 20f) {
+        val access = Ui.button(this, "Open Accessibility settings", 340, 44, 20f) {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
-        val notif = Ui.button(this, "Open notification access", 340, 40, 20f) {
+        val notif = Ui.button(this, "Open notification access", 340, 44, 20f) {
             try {
                 startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
             } catch (_: Throwable) {
@@ -108,7 +92,6 @@ class SetupActivity : Activity() {
         }
         buttons.addView(setPin)
         buttons.addView(test)
-        buttons.addView(arm)
         buttons.addView(access)
         buttons.addView(notif)
 

@@ -58,6 +58,13 @@ object Ui {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
             isFocusable = true
             stateListAnimator = null
+            if (heightDp < 56) {
+                // Short buttons: drop the theme's padding and minimum height so the text is not clipped.
+                setPadding(0, 0, 0, 0)
+                minHeight = 0
+                minimumHeight = 0
+                gravity = android.view.Gravity.CENTER
+            }
             layoutParams = LinearLayout.LayoutParams(dp(context, widthDp), dp(context, heightDp)).apply {
                 setMargins(dp(context, 6), dp(context, 6), dp(context, 6), dp(context, 6))
             }

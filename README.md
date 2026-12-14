@@ -81,12 +81,12 @@ Nothing leaves the device: the app declares no internet permission.
 ## Install
 
 Download the ready-made APK, no need to build it yourself:
-[`releases/TuckInTV-0.5.0.apk`](releases/TuckInTV-0.5.0.apk)
-(SHA-256 `e177424dc882bfa58580795897352c0cbb1573bd8b0e4116422aab9b671cada8`). Then, from a computer in the same folder:
+[`releases/TuckInTV-0.5.1.apk`](releases/TuckInTV-0.5.1.apk)
+(SHA-256 `aba864c7f239b05fbe814d60f1874dfcc7e82e209d112ee8a663d2e3a813b2d0`). Then, from a computer in the same folder:
 
 ```
 adb connect <TV-IP>:5555
-adb install -r TuckInTV-0.5.0.apk
+adb install -r TuckInTV-0.5.1.apk
 adb shell am start -n my.tuckin.tv/.SetupActivity
 ```
 
@@ -125,8 +125,8 @@ worked (or paste the output), then give the next one. Keep it short and plain.
 
 Facts to use, please do not invent others:
 - Package: my.tuckin.tv. The app has no internet permission.
-- The APK to install is releases/TuckInTV-0.5.0.apk in the repo (download it first).
-- Install: adb connect <TV-IP>:5555, then adb install -r TuckInTV-0.5.0.apk, then
+- The APK to install is releases/TuckInTV-0.5.1.apk in the repo (download it first).
+- Install: adb connect <TV-IP>:5555, then adb install -r TuckInTV-0.5.1.apk, then
   adb shell am start -n my.tuckin.tv/.SetupActivity
 - On the TV, in the app: Set or change PIN (enter it twice).
 - Accessibility service (night lock): Settings > Accessibility > Tuck-In TV > On. If Android
@@ -140,7 +140,7 @@ Facts to use, please do not invent others:
 - Notification access (Shorts gate):
   adb shell cmd notification allow_listener my.tuckin.tv/my.tuckin.tv.MediaWatcher
 - The settings screen should then show: PIN set, Service ON, Night lock ON, Shorts gate ON.
-- To test: "Test the lock screen", then "Arm a real test lock (5 min)", then play a Short and a normal video.
+- To test: "Test the lock screen", then play a Short and a normal video. To see the real lock early, set the Bedtime to a time that has already passed this evening (needs the PIN), then set it back.
 - To undo: adb uninstall my.tuckin.tv
 
 Start by asking: which computer I use (Windows, Mac or Linux), whether adb is installed,
@@ -154,8 +154,9 @@ Do not tell me to run any command that is not listed above without explaining wh
 ## Try it before relying on it
 
 - **Test the lock screen** checks the PIN pad (remote number keys and the on-screen keypad).
-- **Arm a real test lock (5 min)** locks within about 20 seconds over whatever is on screen. A correct PIN ends it.
-  It still works with the night lock switched off.
+- To see the real lock without waiting for bedtime: in the evening, set the **Bedtime** to a time that has already
+  passed (for example 21:00 at 21:30). The lock appears within about 20 seconds over whatever is on screen. A correct
+  PIN then lets you snooze or turn it off for the night, and you can set the bedtime back.
 - Play a Short and a normal video to see the Shorts gate. Check once that the 23:00 lock still appears after the
   TV has been in standby (not yet verified on every TV).
 
