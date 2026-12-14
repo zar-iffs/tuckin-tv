@@ -22,11 +22,15 @@ Installing is the one step that is not simple: it is sideloaded with `adb` and n
 
 ## Screenshots
 
-| Home screen | Settings screen | Shorts gate |
-|---|---|---|
-| ![Tuck-In TV in the apps row on the Google TV home screen](docs/screenshots/home-banner.png) | ![Settings screen with the Night lock and Shorts gate switches](docs/screenshots/settings.png) | ![PIN screen shown when a Short starts](docs/screenshots/shorts-pin.png) |
+| Home screen | Settings screen |
+|---|---|
+| ![Tuck-In TV in the apps row on the Google TV home screen](docs/screenshots/home-banner.png) | ![Settings screen with the Night lock and Shorts gate switches and the Bedtime button](docs/screenshots/settings.png) |
 
-Taken on a 4K Google TV (TCL 55C655). The TV draws its interface at 1920x1080, so the screenshots are 1080p. The settings screen shows the two switches, the status lines and the buttons.
+| Bedtime choice | Shorts gate |
+|---|---|
+| ![Bedtime choices after entering the PIN](docs/screenshots/bedtime.png) | ![PIN screen shown when a Short starts](docs/screenshots/shorts-pin.png) |
+
+Taken on a 4K Google TV (TCL 55C655). The TV draws its interface at 1920x1080, so the screenshots are 1080p. The settings screen shows the two switches, the Bedtime button, the status lines and the buttons.
 
 ## What it does
 
