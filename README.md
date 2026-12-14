@@ -18,7 +18,7 @@ A small, open-source app for Google TV / Android TV. No account, no internet acc
 - **Private.** No account, no internet permission, no ads. The code is here to read.
 - **TV only, by design.** It does one job on one device.
 
-Installing is the one step that is not simple: it is sideloaded with `adb` and needs two permissions (see Install).
+Installing is a sideload (it is not on the Play Store): get the APK with the Downloader app and switch on two permissions (see Install).
 
 ## Screenshots
 
@@ -80,12 +80,30 @@ Nothing leaves the device: the app declares no internet permission.
 ## Requirements
 
 - Android TV or Google TV on Android 8.0 or newer. Developed and tested on one TV (TCL 55C655, Google TV).
-- Either a computer with `adb`, on the same network as the TV (Developer options and network debugging on), or the
-  no-computer route below (not yet tested on every TV).
+- Only the TV and its remote for the main install below. The `adb` route needs a computer on the same network
+  (Developer options and network debugging on).
 
 ## Install
 
-Download the ready-made APK, no need to build it yourself:
+You only need the TV and its remote. The permission steps depend on your TV maker's Settings and have not been
+tested on every TV, so use the `adb` route below if one of them is missing.
+
+1. On the TV, install **Downloader** (by AFTVnews) from the Play Store and open it.
+2. In its URL box type the code **`9808459`** and press Go. It downloads `TuckInTV-0.5.2.apk` from this repo.
+   (A code points to one file, so it keeps giving 0.5.2 even after newer versions appear. You can also type the full
+   address `github.com/zar-iffs/tuckin-tv/raw/main/releases/TuckInTV-0.5.2.apk`.)
+3. Press Install. If Android blocks it, allow "Install unknown apps" for Downloader, then go back and press Install.
+   Open the app (it is also in the apps row). Using a USB drive and a file manager app works the same way.
+4. Press **Set or change PIN** and enter the PIN twice.
+5. Press **Open Accessibility settings** and switch **Tuck-In TV** on (this runs the night lock). If Android says
+   "restricted setting", go to Settings > Apps > See all apps > Tuck-In TV > menu > **Allow restricted settings**, then try again.
+6. Press **Open notification access** and switch **Tuck-In TV** on (this runs the Shorts gate). If your TV has no such
+   screen, use the `adb` command in the section below. Without it the night lock still works but Shorts are not checked.
+7. The settings screen should show: PIN set, Service ON, Night lock ON, Shorts gate ON.
+
+## Install with a computer (adb)
+
+Prefer a computer, or a step above did not work? Download the ready-made APK, no need to build it yourself:
 [`releases/TuckInTV-0.5.2.apk`](releases/TuckInTV-0.5.2.apk)
 (SHA-256 `b7e7992718b198e5c66f1332adf7baf52b237de748076c5d781dfd1b89250c78`). Then, from a computer in the same folder:
 
@@ -155,24 +173,6 @@ Do not tell me to run any command that is not listed above without explaining wh
 ```
 
 </details>
-
-## Install without a computer
-
-This route needs only the TV and its remote. The permission steps depend on your TV maker's Settings and have not been
-tested on every TV, so use the `adb` route above if one of them is missing.
-
-1. On the TV, install **Downloader** (by AFTVnews) from the Play Store and open it.
-2. In its URL box type the code **`9808459`** and press Go. It downloads `TuckInTV-0.5.2.apk` from this repo.
-   (A code points to one file, so it keeps giving 0.5.2 even after newer versions appear. You can also type the full
-   address `github.com/zar-iffs/tuckin-tv/raw/main/releases/TuckInTV-0.5.2.apk`.)
-3. Press Install. If Android blocks it, allow "Install unknown apps" for Downloader, then go back and press Install.
-   Open the app (it is also in the apps row). Using a USB drive and a file manager app works the same way.
-4. Press **Set or change PIN** and enter the PIN twice.
-5. Press **Open Accessibility settings** and switch **Tuck-In TV** on (this runs the night lock). If Android says
-   "restricted setting", go to Settings > Apps > See all apps > Tuck-In TV > menu > **Allow restricted settings**, then try again.
-6. Press **Open notification access** and switch **Tuck-In TV** on (this runs the Shorts gate). If your TV has no such
-   screen, use the `adb` command in the Install section. Without it the night lock still works but Shorts are not checked.
-7. The settings screen should show: PIN set, Service ON, Night lock ON, Shorts gate ON.
 
 ## Try it before relying on it
 
