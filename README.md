@@ -101,6 +101,46 @@ Then on the TV (the app also appears in the apps row):
    `allow_listener` adds to the list; it does not overwrite other apps' entries.
 4. The settings screen should show: PIN set, Service ON, Night lock ON, Shorts gate ON.
 
+<details>
+<summary><b>Want an AI assistant to guide you through the install?</b></summary>
+
+Paste this into any AI chat assistant (Claude, ChatGPT, Gemini and so on), then follow along and paste back
+what your computer or TV prints.
+
+```
+I want to install Tuck-In TV on my Google TV / Android TV. It is an open-source parental app
+(https://github.com/zar-iffs/tuckin-tv) that locks the TV at night behind a parent PIN and
+puts YouTube Shorts behind the same PIN. It is installed from a computer with adb; it is not on
+the Play Store. Please guide me one step at a time. Give me one step, wait for me to say it
+worked (or paste the output), then give the next one. Keep it short and plain.
+
+Facts to use, please do not invent others:
+- Package: my.tuckin.tv. The app has no internet permission.
+- Install: adb connect <TV-IP>:5555, then adb install -r app-release.apk, then
+  adb shell am start -n my.tuckin.tv/.SetupActivity
+- On the TV, in the app: Set or change PIN (enter it twice).
+- Accessibility service (night lock): Settings > Accessibility > Tuck-In TV > On. If Android
+  says "restricted setting", go to Settings > Apps > Tuck-In TV > menu > Allow restricted settings.
+  With adb, first run: adb shell settings get secure enabled_accessibility_services
+  Only if that prints null or a blank line may I set it with:
+  adb shell settings put secure enabled_accessibility_services my.tuckin.tv/my.tuckin.tv.TuckInService
+  and adb shell settings put secure accessibility_enabled 1
+  If it prints anything else, I must ADD :my.tuckin.tv/my.tuckin.tv.TuckInService to the end
+  of the existing value and never replace it, because other apps may depend on it.
+- Notification access (Shorts gate):
+  adb shell cmd notification allow_listener my.tuckin.tv/my.tuckin.tv.MediaWatcher
+- The settings screen should then show: PIN set, Service ON, Night lock ON, Shorts gate ON.
+- To test: "Test the lock screen", then "Arm a real test lock (5 min)", then play a Short and a normal video.
+- To undo: adb uninstall my.tuckin.tv
+
+Start by asking: which computer I use (Windows, Mac or Linux), whether adb is installed,
+and how to turn on Developer options and network debugging on my TV. Then ask for my TV's IP address
+(Settings > Network) and continue from there. If something fails, ask me to paste the exact error.
+Do not tell me to run any command that is not listed above without explaining what it does first.
+```
+
+</details>
+
 ## Try it before relying on it
 
 - **Test the lock screen** checks the PIN pad (remote number keys and the on-screen keypad).
