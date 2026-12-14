@@ -6,6 +6,19 @@ Tucks your Android TV in at bedtime and keeps YouTube Shorts behind a parent PIN
 
 A small, open-source app for Google TV / Android TV. No account, no internet access, no ads.
 
+## Why Tuck-In TV
+
+- **Simple.** Set a PIN and switch it on. There are no kids profiles, supervised accounts or Family Link to set up,
+  and the kids can keep using your own account.
+- **Only what you want gated.** Normal YouTube videos play as usual; only Shorts ask for a parent PIN.
+- **One PIN for both parents,** for the Shorts gate and the night lock.
+- **Parent choices instead of a hard stop.** Allow Shorts for 30 minutes or 1 hour; remind again in 30 minutes,
+  1 hour, or switch the night lock off for the night.
+- **Private.** No account, no internet permission, no ads. The code is here to read.
+- **TV only, by design.** It does one job on one device.
+
+Installing is the one step that is not simple: it is sideloaded with `adb` and needs two permissions (see Install).
+
 ## Screenshots
 
 | Home screen | Settings screen | Shorts gate |
@@ -96,11 +109,16 @@ Then on the TV (the app also appears in the apps row):
 - Play a Short and a normal video to see the Shorts gate. Check once that the 23:00 lock still appears after the
   TV has been in standby (not yet verified on every TV).
 
-## Not covered
+## Limitations
 
+- **Tested on one TV only** (TCL 55C655, Google TV). Live streams, premieres and other unusual videos have not been
+  tried; if one offers neither previous nor next, it would be treated as a Short and ask for the PIN.
+- **Shorts detection is a heuristic** that depends on what the YouTube TV app reports (see above). A YouTube update
+  could change it. Only the YouTube TV app is checked.
+- **Pausing is best effort;** some apps ignore it.
 - HDMI inputs, live TV and the TV's own power button sit outside Android, so they cannot be locked.
 - Someone who can open Settings can switch the services off. At night Settings is locked too, but not during the day.
-- Pausing is best effort; some apps ignore it. Only the YouTube TV app is checked for Shorts.
+- It works on the TV only: no phone app, no remote control of the settings, no per-child profiles, and one shared PIN.
 - This is a family tool, not a security product. It is not affiliated with Google or YouTube.
 
 ## If something goes wrong
