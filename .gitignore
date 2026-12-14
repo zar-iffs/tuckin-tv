@@ -1,0 +1,15 @@
+# Build output and tooling
+.gradle/
+build/
+app/build/
+*.iml
+.idea/
+local.properties
+
+# Private signing key: never commit these
+*.keystore
+*.jks
+keystore.properties
+
+# Personal files
+*.ps1

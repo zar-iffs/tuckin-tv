@@ -1,13 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Tuck-In TV icon: a sleepy golden TV on deep navy. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="96dp"
     android:height="96dp"
-    android:viewportWidth="96"
-    android:viewportHeight="96">
-    <path
-        android:fillColor="#1B2A3A"
-        android:pathData="M0,0h96v96h-96z" />
-    <path
-        android:fillColor="#F2C14E"
-        android:pathData="M56,20a28,28 0,1 0,20 48a22,22 0,1 1,-20 -48z" />
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M24,0 h60 a24,24 0 0 1 24,24 v60 a24,24 0 0 1 -24,24 h-60 a24,24 0 0 1 -24,-24 v-60 a24,24 0 0 1 24,-24 z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="0" android:endX="108" android:endY="108"><item android:offset="0" android:color="#232F63"/><item android:offset="1" android:color="#0A0F26"/></gradient></aapt:attr>
+    </path>
+    <path android:pathData="M32,24 h44 a16,16 0 0 1 16,16 v22 a16,16 0 0 1 -16,16 h-44 a16,16 0 0 1 -16,-16 v-22 a16,16 0 0 1 16,-16 z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="16" android:startY="24" android:endX="92" android:endY="78"><item android:offset="0" android:color="#FFF3CF"/><item android:offset="1" android:color="#F2B65F"/></gradient></aapt:attr>
+    </path>
+    <path android:pathData="M32,50 Q40,59 48,50" android:strokeColor="#161F47" android:strokeWidth="4.2" android:strokeLineCap="round" />
+    <path android:pathData="M60,50 Q68,59 76,50" android:strokeColor="#161F47" android:strokeWidth="4.2" android:strokeLineCap="round" />
+    <path android:pathData="M48,63 Q54,68 60,63" android:strokeColor="#161F47" android:strokeWidth="3.2" android:strokeLineCap="round" />
+    <path android:pathData="M44,86 H64" android:strokeColor="#F2B65F" android:strokeWidth="4" android:strokeLineCap="round" />
+    <path android:pathData="M88,13.8 Q89.176,16.823999999999998 92.2,18 Q89.176,19.176000000000002 88,22.2 Q86.824,19.176000000000002 83.8,18 Q86.824,16.823999999999998 88,13.8 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="83" android:startY="14" android:endX="93" android:endY="23"><item android:offset="0" android:color="#FFF3CF"/><item android:offset="1" android:color="#F2B65F"/></gradient></aapt:attr>
+    </path>
 </vector>
