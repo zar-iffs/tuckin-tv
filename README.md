@@ -1,8 +1,18 @@
 # Tuck-In TV
 
+<p align="center"><img src="docs/banner.png" width="420" alt="Tuck-In TV"></p>
+
 Tucks your Android TV in at bedtime and keeps YouTube Shorts behind a parent PIN.
 
 A small, open-source app for Google TV / Android TV. No account, no internet access, no ads.
+
+## Screenshots
+
+| Settings screen | Shorts gate |
+|---|---|
+| ![Settings screen with the Night lock and Shorts gate switches](docs/screenshots/settings.png) | ![PIN screen shown when a Short starts](docs/screenshots/shorts-pin.png) |
+
+Taken on a 1080p Google TV. The settings screen shows the two switches, the status lines and the buttons.
 
 ## What it does
 
