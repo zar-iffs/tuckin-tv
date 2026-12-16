@@ -100,21 +100,24 @@ class PinActivity : Activity() {
         super.onPause()
     }
 
-    @Deprecated("Back is ignored on the night lock; Shorts goes Home; other modes just close.")
+    @Deprecated("Back is ignored on the night lock; on Shorts it leaves the Short; other modes just close.")
     override fun onBackPressed() {
         when (mode) {
             MODE_LOCK -> Unit
             MODE_SHORTS -> {
-                // Leave the paused Short behind: go to the home screen.
-                try {
-                    startActivity(
-                        Intent(Intent.ACTION_MAIN)
-                            .addCategory(Intent.CATEGORY_HOME)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                    )
-                } catch (_: Throwable) {
-                }
+                // Close the PIN screen, then back out of the paused Short so YouTube does not resume it.
+                // If the service is not running, fall back to the home screen.
                 finish()
+                if (!TuckInService.leaveShort()) {
+                    try {
+                        startActivity(
+                            Intent(Intent.ACTION_MAIN)
+                                .addCategory(Intent.CATEGORY_HOME)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                        )
+                    } catch (_: Throwable) {
+                    }
+                }
             }
             else -> finish()
         }

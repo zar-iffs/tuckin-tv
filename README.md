@@ -89,9 +89,8 @@ You only need the TV and its remote. The permission steps depend on your TV make
 tested on every TV, so use the `adb` route below if one of them is missing.
 
 1. On the TV, install **Downloader** (by AFTVnews) from the Play Store and open it.
-2. In its URL box type the code **`9808459`** and press Go. It downloads `TuckInTV-0.5.2.apk` from this repo.
-   (A code points to one file, so it keeps giving 0.5.2 even after newer versions appear. You can also type the full
-   address `github.com/zar-iffs/tuckin-tv/raw/main/releases/TuckInTV-0.5.2.apk`.)
+2. In its URL box type `github.com/zar-iffs/tuckin-tv/raw/main/releases/TuckInTV-latest.apk` and press Go. This address
+   always gives the newest version (a short Downloader code for it will be added here).
 3. Press Install. If Android blocks it, allow "Install unknown apps" for Downloader, then go back and press Install.
    Open the app (it is also in the apps row). Using a USB drive and a file manager app works the same way.
 4. Press **Set or change PIN** and enter the PIN twice.
@@ -104,12 +103,12 @@ tested on every TV, so use the `adb` route below if one of them is missing.
 ## Install with a computer (adb)
 
 Prefer a computer, or a step above did not work? Download the ready-made APK, no need to build it yourself:
-[`releases/TuckInTV-0.5.2.apk`](releases/TuckInTV-0.5.2.apk)
-(SHA-256 `b7e7992718b198e5c66f1332adf7baf52b237de748076c5d781dfd1b89250c78`). Then, from a computer in the same folder:
+[`releases/TuckInTV-0.5.3.apk`](releases/TuckInTV-0.5.3.apk)
+(SHA-256 `379bebf9a5ff58cd753cf740cbc449e93992626d4e39a537aa4ff36758bb2c5d`). Then, from a computer in the same folder:
 
 ```
 adb connect <TV-IP>:5555
-adb install -r TuckInTV-0.5.2.apk
+adb install -r TuckInTV-0.5.3.apk
 adb shell am start -n my.tuckin.tv/.SetupActivity
 ```
 
@@ -148,8 +147,8 @@ worked (or paste the output), then give the next one. Keep it short and plain.
 
 Facts to use, please do not invent others:
 - Package: my.tuckin.tv. The app has no internet permission.
-- The APK to install is releases/TuckInTV-0.5.2.apk in the repo (download it first).
-- Install: adb connect <TV-IP>:5555, then adb install -r TuckInTV-0.5.2.apk, then
+- The APK to install is releases/TuckInTV-0.5.3.apk in the repo (download it first).
+- Install: adb connect <TV-IP>:5555, then adb install -r TuckInTV-0.5.3.apk, then
   adb shell am start -n my.tuckin.tv/.SetupActivity
 - On the TV, in the app: Set or change PIN (enter it twice).
 - Accessibility service (night lock): Settings > Accessibility > Tuck-In TV > On. If Android

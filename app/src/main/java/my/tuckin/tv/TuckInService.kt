@@ -37,6 +37,7 @@ class TuckInService : AccessibilityService() {
     private lateinit var store: Store
     private var lastLaunchAt = 0L
     private var lastShortsAt = 0L
+    private var lastFront: String? = null
 
     private val tick = object : Runnable {
         override fun run() {
@@ -64,6 +65,7 @@ class TuckInService : AccessibilityService() {
         if (event == null || event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
         if (isIgnored(pkg)) return
+        lastFront = pkg
         store.note("event", pkg)
         evaluate(pkg)
     }
@@ -78,6 +80,24 @@ class TuckInService : AccessibilityService() {
         } catch (_: Exception) {
         }
         super.onDestroy()
+    }
+
+    /**
+     * Back on the Shorts PIN screen: close the paused Short instead of going Home, so reopening
+     * YouTube does not resume the same Short and trigger the gate again. Only done if YouTube was
+     * the app underneath.
+     */
+    private fun leaveShort() {
+        val front = lastFront
+        if (front == null || front !in config.shortsPackages) return
+        handler.postDelayed({
+            try {
+                performGlobalAction(GLOBAL_ACTION_BACK)
+                store.note("shorts", "Back pressed on the PIN screen: left the Short")
+            } catch (t: Throwable) {
+                store.note("error", "leave Short failed: ${t.javaClass.simpleName}")
+            }
+        }, LEAVE_DELAY_MS)
     }
 
     private fun isIgnored(pkg: String): Boolean =
@@ -220,6 +240,14 @@ class TuckInService : AccessibilityService() {
             return true
         }
 
+        /** Called by the Shorts PIN screen when a parent presses Back. */
+        fun leaveShort(): Boolean {
+            val s = instance ?: return false
+            s.leaveShort()
+            return true
+        }
+
+        private const val LEAVE_DELAY_MS = 400L
         private const val TICK_MS = 20_000L
         private const val MIN_RELAUNCH_MS = 2_000L
         private const val BANNER_MS = 12_000L
