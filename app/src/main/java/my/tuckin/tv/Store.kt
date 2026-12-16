@@ -6,6 +6,7 @@ import my.tuckin.tv.logic.GuardState
 import my.tuckin.tv.logic.PinHasher
 import my.tuckin.tv.logic.PinPolicy
 import my.tuckin.tv.logic.Config
+import my.tuckin.tv.logic.EventLog
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZonedDateTime
@@ -125,6 +126,19 @@ class Store(context: Context) {
 
     fun readNote(key: String): String = p.getString("note_$key", null) ?: "none yet"
 
+    // ---- "Recent" list shown to parents -----------------------------------------------------
+
+    /** Adds a plain-words entry to the Recent list (see [EventLog]). */
+    @Synchronized
+    fun event(text: String) {
+        val list = EventLog.add(EventLog.parse(p.getString(K_EVENTS, null)), Instant.now().epochSecond, text)
+        p.edit().putString(K_EVENTS, EventLog.encode(list)).apply()
+    }
+
+    fun recentEvents(max: Int = 3): List<EventLog.Entry> =
+        EventLog.parse(p.getString(K_EVENTS, null)).take(max)
+
+
     companion object {
         private const val K_HASH = "pin_hash"
         private const val K_SALT = "pin_salt"
@@ -138,6 +152,7 @@ class Store(context: Context) {
         private const val K_NIGHT_ON = "night_lock_on"
         private const val K_SHORTS_ON = "shorts_gate_on"
         private const val K_BEDTIME = "bedtime_sec"
+        private const val K_EVENTS = "recent_events"
         private val STAMP: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM HH:mm:ss")
     }
 }

@@ -21,6 +21,7 @@ import android.widget.TextView
 import android.widget.Toast
 import my.tuckin.tv.logic.Config
 import my.tuckin.tv.logic.Decision
+import my.tuckin.tv.logic.EventLog
 import my.tuckin.tv.logic.Schedule
 import java.time.ZonedDateTime
 
@@ -127,6 +128,7 @@ class TuckInService : AccessibilityService() {
             }
         } catch (t: Throwable) {
             store.note("error", "${t.javaClass.simpleName}: ${t.message}")
+            store.event("${EventLog.PROBLEM_PREFIX}something went wrong (open Details)")
         }
     }
 
@@ -146,13 +148,16 @@ class TuckInService : AccessibilityService() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             startActivity(intent)
             store.note("shorts", "PIN screen requested ($info)")
+            store.event("Shorts blocked")
             handler.postDelayed({
                 if (!PinActivity.visible) {
                     store.note("shorts", "PIN screen requested but did not appear (blocked?)")
+                    store.event("${EventLog.PROBLEM_PREFIX}the Shorts PIN screen did not appear")
                 }
             }, 2500)
         } catch (t: Throwable) {
             store.note("shorts", "launch FAILED: ${t.javaClass.simpleName}: ${t.message}")
+            store.event("${EventLog.PROBLEM_PREFIX}the Shorts PIN screen could not open")
         }
     }
 
@@ -170,13 +175,16 @@ class TuckInService : AccessibilityService() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             startActivity(intent)
             store.note("lock", "launch requested (front: ${frontPackage ?: "tick"})")
+            store.event("Night lock came on")
             handler.postDelayed({
                 if (!PinActivity.visible) {
                     store.note("lock", "launch requested but screen did not appear (blocked?)")
+                    store.event("${EventLog.PROBLEM_PREFIX}the night lock screen did not appear")
                 }
             }, 2500)
         } catch (t: Throwable) {
             store.note("lock", "launch FAILED: ${t.javaClass.simpleName}: ${t.message}")
+            store.event("${EventLog.PROBLEM_PREFIX}the night lock screen could not open")
         }
     }
 
@@ -217,6 +225,7 @@ class TuckInService : AccessibilityService() {
             }
             wm.addView(view, lp)
             store.note("banner", text)
+            store.event("Reminder shown")
             handler.postDelayed({
                 try {
                     wm.removeView(view)
@@ -225,6 +234,7 @@ class TuckInService : AccessibilityService() {
             }, BANNER_MS)
         } catch (t: Throwable) {
             store.note("banner", "overlay failed (${t.javaClass.simpleName}), used toast")
+            store.event("Reminder shown")
             Toast.makeText(this, text, Toast.LENGTH_LONG).show()
         }
     }

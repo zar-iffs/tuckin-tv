@@ -30,7 +30,7 @@ Installing is a sideload (it is not on the Play Store): get the APK with the Dow
 |---|---|
 | ![Bedtime choices after entering the PIN](docs/screenshots/bedtime.png) | ![PIN screen shown when a Short starts](docs/screenshots/shorts-pin.png) |
 
-Taken on a 4K Google TV (TCL 55C655). The TV draws its interface at 1920x1080, so the screenshots are 1080p. The settings screen shows the two switches, the Bedtime button, the status lines and the buttons.
+Taken on a 4K Google TV (TCL 55C655). The TV draws its interface at 1920x1080, so the screenshots are 1080p. The settings screen shows the two switches, the Bedtime button and the buttons, with the status on the left.
 
 ## What it does
 
@@ -51,8 +51,10 @@ Taken on a 4K Google TV (TCL 55C655). The TV draws its interface at 1920x1080, s
   Turning one off needs the PIN; turning one on does not.
 - A **Bedtime** button: a parent picks 21:00, 21:30, 22:00, 22:30, 23:00 (default) or 23:30 after entering the PIN.
   The reminders follow automatically. Handy for a stricter night, such as before exams. The wake-up time stays 06:00.
-- Status lines (is the service running, is the night lock paused and until when, what YouTube last
-  reported) to help when something does not behave as expected.
+- A short status on the left: a headline ("All set" or "Needs attention", with what to press to fix it), whether the
+  Shorts gate and the night lock are on, the reminder times, and a **Recent** list of the last three things that
+  happened (a reminder shown, Shorts allowed for 30 minutes, the bedtime changed, and so on).
+- Technical details for bug reports stay out of sight: select the "Tuck-In TV" title five times to show or hide them.
 
 One PIN (4 to 8 digits), stored only as a salted PBKDF2 hash. Five wrong tries in a row lock the pad
 for 5 minutes, then 10, 20, 40 and 60.
@@ -72,7 +74,7 @@ YouTube TV draws its own screen, so the screen cannot be read to spot a Short. I
 measured rule: a **playing** YouTube session that offers **neither previous nor next** is a Short. On the test TV a
 Short reported 334 for its available actions and a normal video 382 (the same plus previous and next).
 The rule is a heuristic. A normal video that offers neither would ask for the PIN; a Short that offers them would
-slip through. YouTube can change this in an update. "Last YouTube reading" on the settings screen shows exactly what
+slip through. YouTube can change this in an update. "Last YouTube reading" in the details (select the settings title five times) shows exactly what
 was reported, which is useful for tuning.
 
 Nothing leaves the device: the app declares no internet permission.
@@ -98,17 +100,17 @@ tested on every TV, so use the `adb` route below if one of them is missing.
    "restricted setting", go to Settings > Apps > See all apps > Tuck-In TV > menu > **Allow restricted settings**, then try again.
 6. Press **Open notification access** and switch **Tuck-In TV** on (this runs the Shorts gate). If your TV has no such
    screen, use the `adb` command in the section below. Without it the night lock still works but Shorts are not checked.
-7. The settings screen should show: PIN set, Service ON, Night lock ON, Shorts gate ON.
+7. The settings screen should say "All set. Tuck-In TV is watching." with a green dot. If it says "Needs attention", the line in amber tells you which button to press.
 
 ## Install with a computer (adb)
 
 Prefer a computer, or a step above did not work? Download the ready-made APK, no need to build it yourself:
-[`releases/TuckInTV-0.5.3.apk`](releases/TuckInTV-0.5.3.apk)
-(SHA-256 `379bebf9a5ff58cd753cf740cbc449e93992626d4e39a537aa4ff36758bb2c5d`). Then, from a computer in the same folder:
+[`releases/TuckInTV-0.5.4.apk`](releases/TuckInTV-0.5.4.apk)
+(SHA-256 `40fbbe851f85fa7d88efeb3018ff3fa125ca7e3065f1a4fb147f9a17c5be747a`). Then, from a computer in the same folder:
 
 ```
 adb connect <TV-IP>:5555
-adb install -r TuckInTV-0.5.3.apk
+adb install -r TuckInTV-0.5.4.apk
 adb shell am start -n my.tuckin.tv/.SetupActivity
 ```
 
@@ -147,8 +149,8 @@ worked (or paste the output), then give the next one. Keep it short and plain.
 
 Facts to use, please do not invent others:
 - Package: my.tuckin.tv. The app has no internet permission.
-- The APK to install is releases/TuckInTV-0.5.3.apk in the repo (download it first).
-- Install: adb connect <TV-IP>:5555, then adb install -r TuckInTV-0.5.3.apk, then
+- The APK to install is releases/TuckInTV-0.5.4.apk in the repo (download it first).
+- Install: adb connect <TV-IP>:5555, then adb install -r TuckInTV-0.5.4.apk, then
   adb shell am start -n my.tuckin.tv/.SetupActivity
 - On the TV, in the app: Set or change PIN (enter it twice).
 - Accessibility service (night lock): Settings > Accessibility > Tuck-In TV > On. If Android
@@ -202,6 +204,7 @@ Do not tell me to run any command that is not listed above without explaining wh
 - If the accessibility setting was empty before you installed:
   `adb shell settings delete secure enabled_accessibility_services`
 - Forgotten PIN: uninstall and reinstall.
+- To report a problem, open the settings, select the "Tuck-In TV" title five times, and send the Details that appear along with what you saw.
 
 ## Build
 
@@ -226,11 +229,11 @@ the release build is signed with the standard Android debug key, which is fine f
 
 ## Project layout
 
-- `logic/`: plain Kotlin with unit tests: schedule, PIN hashing and lock-out, the Shorts rule.
+- `logic/`: plain Kotlin with unit tests: schedule, PIN hashing and lock-out, the Shorts rule, the status headline and the Recent list.
 - `TuckInService`: the accessibility service (night lock, reminders, launches the PIN screen).
 - `MediaWatcher`: the notification listener that reads YouTube's playback state.
 - `PinActivity`, `SetupActivity`, `TvSwitch`, `Ui`: the screens, built in code for D-pad use.
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The title font is Poppins Bold (Indian Type Foundry), used under the SIL Open Font License 1.1.

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The sleepy golden TV from the launcher icon, without the navy square (used in the app header). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="46dp"
+    android:height="44dp"
+    android:viewportWidth="84"
+    android:viewportHeight="80">
+    <group android:translateX="-12" android:translateY="-10">
+    <path android:pathData="M32,24 h44 a16,16 0 0 1 16,16 v22 a16,16 0 0 1 -16,16 h-44 a16,16 0 0 1 -16,-16 v-22 a16,16 0 0 1 16,-16 z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="16" android:startY="24" android:endX="92" android:endY="78"><item android:offset="0" android:color="#FFF3CF"/><item android:offset="1" android:color="#F2B65F"/></gradient></aapt:attr>
+    </path>
+    <path android:pathData="M32,50 Q40,59 48,50" android:strokeColor="#161F47" android:strokeWidth="4.2" android:strokeLineCap="round" />
+    <path android:pathData="M60,50 Q68,59 76,50" android:strokeColor="#161F47" android:strokeWidth="4.2" android:strokeLineCap="round" />
+    <path android:pathData="M48,63 Q54,68 60,63" android:strokeColor="#161F47" android:strokeWidth="3.2" android:strokeLineCap="round" />
+    <path android:pathData="M44,86 H64" android:strokeColor="#F2B65F" android:strokeWidth="4" android:strokeLineCap="round" />
+    <path android:pathData="M88,13.8 Q89.176,16.823999999999998 92.2,18 Q89.176,19.176000000000002 88,22.2 Q86.824,19.176000000000002 83.8,18 Q86.824,16.823999999999998 88,13.8 Z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="83" android:startY="14" android:endX="93" android:endY="23"><item android:offset="0" android:color="#FFF3CF"/><item android:offset="1" android:color="#F2B65F"/></gradient></aapt:attr>
+    </path>
+    </group>
+</vector>

@@ -3,52 +3,69 @@ package my.tuckin.tv
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Shader
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
+import android.util.TypedValue
 import android.view.Gravity
+import android.view.View
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import my.tuckin.tv.logic.Config
+import my.tuckin.tv.logic.EventLog
+import my.tuckin.tv.logic.Health
 import my.tuckin.tv.logic.PauseKind
 import my.tuckin.tv.logic.Schedule
-import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
 /**
- * The app's front door: set or change the PIN, test the lock, open Accessibility settings,
- * and read the status lines (useful when something does not behave as expected).
+ * The app's front door: what is switched on, whether anything needs attention, the last few things
+ * that happened, and the buttons to set the PIN, change the bedtime and open the two permission screens.
+ * Selecting the title five times shows the technical details (for bug reports).
  */
 class SetupActivity : Activity() {
 
     private lateinit var store: Store
     private val config: Config get() = store.config()
-    private lateinit var status: TextView
-    private lateinit var content: LinearLayout
+    private lateinit var summaryDot: View
+    private lateinit var summaryText: TextView
+    private lateinit var panel: LinearLayout
     private lateinit var nightRow: TvSwitchRow
     private lateinit var shortsRow: TvSwitchRow
     private lateinit var bedtimeButton: Button
+    private var showDetails = false
+    private var titleTaps = 0
+    private var firstTapAt = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = Store(this)
 
         // Two columns so everything fits on a 1080p TV without scrolling:
-        // status lines on the left, the four buttons on the right.
-        content = LinearLayout(this).apply {
+        // the status on the left, the switches and buttons on the right.
+        val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(Ui.dp(this@SetupActivity, 48), Ui.dp(this@SetupActivity, 12), Ui.dp(this@SetupActivity, 48), Ui.dp(this@SetupActivity, 12))
             setBackgroundColor(Ui.BACKGROUND)
         }
-        content.addView(Ui.text(this, "Tuck-In TV", 28f))
+        content.addView(buildHeader())
+        content.addView(buildSummaryLine())
 
         val body = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        status = Ui.text(this, "", 16f, 0xFFB0B8C0.toInt()).apply {
-            setPadding(0, Ui.dp(this@SetupActivity, 12), Ui.dp(this@SetupActivity, 24), 0)
+        panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, Ui.dp(this@SetupActivity, 14), Ui.dp(this@SetupActivity, 24), 0)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
         val buttons = LinearLayout(this).apply {
@@ -58,18 +75,18 @@ class SetupActivity : Activity() {
                 LinearLayout.LayoutParams.WRAP_CONTENT,
             ).apply { topMargin = Ui.dp(this@SetupActivity, 8) }
         }
-        body.addView(status)
+        body.addView(panel)
         body.addView(buttons)
         content.addView(body)
 
-        nightRow = TvSwitchRow(
-            this, "Night lock", "Reminders, then lock until ${config.lockEnd}", 340,
-        ) { requestChange(PinActivity.KEY_NIGHT, !store.nightLockEnabled()) }
         shortsRow = TvSwitchRow(
             this, "Shorts gate", "Parent PIN to watch YouTube Shorts", 340,
         ) { requestChange(PinActivity.KEY_SHORTS, !store.shortsGateEnabled()) }
-        buttons.addView(nightRow)
+        nightRow = TvSwitchRow(
+            this, "Night lock", "Reminders, then lock until ${config.lockEnd}", 340,
+        ) { requestChange(PinActivity.KEY_NIGHT, !store.nightLockEnabled()) }
         buttons.addView(shortsRow)
+        buttons.addView(nightRow)
 
         bedtimeButton = Ui.button(this, "", 340, 44, 20f) { changeBedtime() }
         buttons.addView(bedtimeButton)
@@ -102,6 +119,78 @@ class SetupActivity : Activity() {
         setPin.post { setPin.requestFocus() }
     }
 
+    /** The sleepy TV from the launcher icon, then "Tuck-In" in white and "TV" in the icon's gold, in the banner's font. */
+    private fun buildHeader(): View {
+        val poppins = resources.getFont(R.font.poppins_bold)
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            isFocusable = true
+            isClickable = true
+            setPadding(Ui.dp(this@SetupActivity, 8), Ui.dp(this@SetupActivity, 4), Ui.dp(this@SetupActivity, 12), Ui.dp(this@SetupActivity, 4))
+            background = StateListDrawable().apply {
+                addState(
+                    intArrayOf(android.R.attr.state_focused),
+                    GradientDrawable().apply {
+                        setColor(0xFF1B2128.toInt())
+                        cornerRadius = Ui.dp(this@SetupActivity, 12).toFloat()
+                    },
+                )
+                addState(intArrayOf(), GradientDrawable().apply { setColor(0) })
+            }
+            setOnClickListener { onTitleSelected() }
+        }
+        row.addView(ImageView(this).apply { setImageResource(R.drawable.icon_mark) })
+        val name = Ui.text(this, "Tuck-In", 30f).apply {
+            typeface = poppins
+            letterSpacing = -0.01f
+            setPadding(Ui.dp(this@SetupActivity, 12), 0, 0, 0)
+        }
+        val tv = Ui.text(this, "TV", 30f).apply {
+            typeface = poppins
+            letterSpacing = 0.03f
+            setPadding(Ui.dp(this@SetupActivity, 8), 0, 0, 0)
+            val w = paint.measureText("TV")
+            paint.shader = LinearGradient(0f, 0f, w, textSize, 0xFFFFF3CF.toInt(), 0xFFF2B65F.toInt(), Shader.TileMode.CLAMP)
+        }
+        row.addView(name)
+        row.addView(tv)
+        return row
+    }
+
+    private fun buildSummaryLine(): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(Ui.dp(this@SetupActivity, 8), Ui.dp(this@SetupActivity, 4), 0, 0)
+        }
+        summaryDot = View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(Ui.dp(this@SetupActivity, 9), Ui.dp(this@SetupActivity, 9)).apply {
+                rightMargin = Ui.dp(this@SetupActivity, 8)
+            }
+        }
+        summaryText = Ui.text(this, "", 16f)
+        row.addView(summaryDot)
+        row.addView(summaryText)
+        return row
+    }
+
+    /** Five selections of the title within five seconds show or hide the technical details. */
+    private fun onTitleSelected() {
+        val now = SystemClock.elapsedRealtime()
+        if (now - firstTapAt > 5000) {
+            titleTaps = 0
+            firstTapAt = now
+        }
+        titleTaps++
+        if (titleTaps >= 5) {
+            titleTaps = 0
+            showDetails = !showDetails
+            Toast.makeText(this, if (showDetails) "Details shown" else "Details hidden", Toast.LENGTH_SHORT).show()
+            refresh()
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         refresh()
@@ -111,7 +200,7 @@ class SetupActivity : Activity() {
         nightRow.checked = store.nightLockEnabled()
         shortsRow.checked = store.shortsGateEnabled()
         bedtimeButton.text = "Bedtime: ${store.bedtime()}"
-        status.text = statusText()
+        renderStatus()
     }
 
     /** Turning a switch on is free; turning one off needs the parent PIN (once a PIN is set). */
@@ -130,6 +219,8 @@ class SetupActivity : Activity() {
             PinActivity.KEY_SHORTS -> store.setShortsGateEnabled(newValue)
         }
         store.note("setting", "$key switch turned ${if (newValue) "on" else "off"}")
+        val label = if (key == PinActivity.KEY_SHORTS) "Shorts gate" else "Night lock"
+        store.event("$label turned ${if (newValue) "on" else "off"}")
         refresh()
     }
 
@@ -145,6 +236,7 @@ class SetupActivity : Activity() {
         val next = choices[(choices.indexOf(store.bedtime()) + 1) % choices.size]
         store.setBedtime(next)
         store.note("setting", "bedtime set to $next")
+        store.event("Bedtime set to $next")
         refresh()
     }
 
@@ -164,50 +256,119 @@ class SetupActivity : Activity() {
         return enabled.split(':').any { ComponentName.unflattenFromString(it) == me }
     }
 
-    /** One clear line: switched off, paused (and until when), locking now, or when it locks next. */
+    /** One clear phrase: off, paused (and until when), locked now, or when it locks next. */
     private fun nightLockText(now: ZonedDateTime): String {
-        if (!store.nightLockEnabled()) return "OFF (switch)"
+        if (!store.nightLockEnabled()) return "OFF"
         val hhmm = DateTimeFormatter.ofPattern("HH:mm")
         val pause = Schedule.pause(now.toInstant(), store.state())
         return when {
             pause != null -> {
                 val until = pause.until.atZone(ZoneId.systemDefault()).format(hhmm)
                 val why = if (pause.kind == PauseKind.OFF_FOR_TODAY) "off for today" else "reminder snooze"
-                "ON, but paused until $until ($why)"
+                "Paused until $until ($why)"
             }
-            Schedule.inNightWindow(now.toLocalTime(), config) -> "ON, locking now (${config.lockStart} to ${config.lockEnd})"
-            else -> "ON, locks at ${config.lockStart}"
+            Schedule.inNightWindow(now.toLocalTime(), config) -> "Locked now, opens at ${config.lockEnd}"
+            else -> "ON. Locks at ${config.lockStart}, opens at ${config.lockEnd}"
         }
     }
 
-    private fun statusText(): String {
+    private fun renderStatus() {
         val now = ZonedDateTime.now()
-        val clock = now.format(DateTimeFormatter.ofPattern("HH:mm")) + " " + ZoneId.systemDefault().id
-        return buildString {
-            appendLine("PIN: " + if (store.hasPin()) "set" else "NOT SET (nothing will lock until you set one)")
-            appendLine("Service: " + if (serviceEnabled()) "ON" else "OFF (turn it on in Accessibility settings)")
-            appendLine("Night lock: " + nightLockText(now))
-            appendLine(
-                "Shorts gate: " + when {
-                    !store.shortsGateEnabled() -> "OFF (switch)"
-                    !watcherEnabled() -> "switch ON, but notification access is missing"
-                    store.shortsAllowed() ->
-                        "ON, Shorts allowed until " +
-                            store.shortsAllowedUntil().atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))
-                    else -> "ON"
-                },
-            )
-            appendLine("TV clock: $clock")
-            appendLine("Lock: ${config.lockStart} to ${config.lockEnd}   Reminders: ${config.reminders.joinToString(", ")}")
-            appendLine()
-            appendLine("Last window seen: ${store.readNote("event")}")
-            appendLine("Last lock attempt: ${store.readNote("lock")}")
-            appendLine("Last reminder: ${store.readNote("banner")}")
-            appendLine("Last Shorts gate: ${store.readNote("shorts")}")
-            appendLine("Last YouTube reading: ${store.readNote("media")}")
-            appendLine("Last night-lock choice: ${store.readNote("unlock")}")
-            appendLine("Last switch change: ${store.readNote("setting")}")
-            appendLine("Last error: ${store.readNote("error")}")
+        val hhmm = DateTimeFormatter.ofPattern("HH:mm")
+        val problems = Health.problems(
+            pinSet = store.hasPin(),
+            serviceOn = serviceEnabled(),
+            shortsGateOn = store.shortsGateEnabled(),
+            notificationAccess = watcherEnabled(),
+        )
+        val summary = Health.summary(problems, store.nightLockEnabled(), store.shortsGateEnabled())
+        val (dot, color) = when (summary.level) {
+            Health.Level.OK -> 0xFF5DCAA5.toInt() to 0xFF9FE1CB.toInt()
+            Health.Level.PAUSED -> 0xFF878787.toInt() to GREY
+            Health.Level.ATTENTION -> AMBER to AMBER
         }
+        summaryDot.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(dot) }
+        summaryText.text = summary.text
+        summaryText.setTextColor(color)
+
+        panel.removeAllViews()
+        fun problem(label: String) = problems.firstOrNull { it.label == label }
+        fun row(label: String, value: String, isProblem: Boolean = false) = addRow(label, value, if (isProblem) AMBER else GREY)
+
+        problem("PIN")?.let { row("PIN", it.text, true) } ?: row("PIN", "set")
+        problem("Service")?.let { row("Service", it.text, true) }
+        val shorts = problem("Shorts gate")
+        when {
+            shorts != null -> row("Shorts gate", shorts.text, true)
+            !store.shortsGateEnabled() -> row("Shorts gate", "OFF")
+            store.shortsAllowed() ->
+                row("Shorts gate", "Allowed until " + store.shortsAllowedUntil().atZone(ZoneId.systemDefault()).format(hhmm))
+            else -> row("Shorts gate", "ON")
+        }
+        row("Night lock", nightLockText(now))
+        if (store.nightLockEnabled()) row("Reminders", config.reminders.joinToString(" and "))
+
+        panel.addView(spacer(18))
+        panel.addView(Ui.text(this, "Recent", 16f))
+        val events = store.recentEvents(3)
+        if (events.isEmpty()) {
+            panel.addView(spacer(4))
+            panel.addView(Ui.text(this, "Nothing yet", 16f, GREY))
+        }
+        for (e in events) {
+            addRow(EventLog.whenLabel(e, now), e.text, if (EventLog.isProblem(e)) AMBER else GREY, labelColor = GREY)
+        }
+
+        panel.addView(spacer(16))
+        panel.addView(Ui.text(this, "Version ${versionName()}", 13f, DIM))
+        if (showDetails) {
+            panel.addView(spacer(12))
+            panel.addView(Ui.text(this, "Details", 16f))
+            panel.addView(Ui.text(this, detailsText(now), 13f, GREY))
+        }
+    }
+
+    private fun addRow(label: String, value: String, valueColor: Int, labelColor: Int = Color.WHITE) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, Ui.dp(this@SetupActivity, 2), 0, Ui.dp(this@SetupActivity, 2))
+        }
+        row.addView(Ui.text(this, label, 16f, labelColor).apply {
+            layoutParams = LinearLayout.LayoutParams(Ui.dp(this@SetupActivity, 128), LinearLayout.LayoutParams.WRAP_CONTENT)
+        })
+        row.addView(Ui.text(this, value, 16f, valueColor).apply {
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        panel.addView(row)
+    }
+
+    private fun spacer(dp: Int): View = View(this).apply {
+        layoutParams = LinearLayout.LayoutParams(1, Ui.dp(this@SetupActivity, dp))
+    }
+
+    private fun versionName(): String = try {
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "?"
+    } catch (_: Throwable) {
+        "?"
+    }
+
+    /** The technical lines that used to fill the screen. Only shown after selecting the title five times. */
+    private fun detailsText(now: ZonedDateTime): String = buildString {
+        appendLine("TV clock: ${now.format(DateTimeFormatter.ofPattern("HH:mm"))} ${ZoneId.systemDefault().id}")
+        appendLine("Lock: ${config.lockStart} to ${config.lockEnd}   Reminders: ${config.reminders.joinToString(", ")}")
+        appendLine("Last window seen: ${store.readNote("event")}")
+        appendLine("Last lock attempt: ${store.readNote("lock")}")
+        appendLine("Last reminder: ${store.readNote("banner")}")
+        appendLine("Last Shorts gate: ${store.readNote("shorts")}")
+        appendLine("Last YouTube reading: ${store.readNote("media")}")
+        appendLine("Last night-lock choice: ${store.readNote("unlock")}")
+        appendLine("Last switch change: ${store.readNote("setting")}")
+        append("Last error: ${store.readNote("error")}")
+    }
+
+    private companion object {
+        const val AMBER = 0xFFF0B64A.toInt()
+        const val GREY = 0xFFB0B8C0.toInt()
+        const val DIM = 0xFF6B7178.toInt()
     }
 }

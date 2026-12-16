@@ -220,6 +220,7 @@ class PinActivity : Activity() {
             ) {
                 store.setUnlockedUntil(Schedule.snoozeUntil(ZonedDateTime.now(), minutes))
                 store.note("unlock", "snooze ${durationText(minutes)}")
+                store.event("Night lock snoozed for ${durationText(minutes)}")
                 finish()
             }
             if (first == null) first = remind
@@ -230,6 +231,7 @@ class PinActivity : Activity() {
         ) {
             store.setOffUntil(Schedule.nextWindowEnd(ZonedDateTime.now(), config))
             store.note("unlock", "off until ${config.lockEnd}")
+            store.event("Night lock off for today")
             finish()
         }
         root.addView(off)
@@ -247,6 +249,7 @@ class PinActivity : Activity() {
             val button = Ui.button(this, "Allow ${durationText(minutes)}", 520, 84, 26f) {
                 store.setShortsUntil(Instant.now().plusSeconds(minutes * 60))
                 store.note("shorts", "allowed ${durationText(minutes)} (PIN entered)")
+                store.event("Shorts allowed for ${durationText(minutes)}")
                 resumeMedia()
                 finish()
             }
@@ -269,6 +272,7 @@ class PinActivity : Activity() {
             val button = Ui.button(this, label, 360, 44, 20f) {
                 store.setBedtime(time)
                 store.note("setting", "bedtime set to $time (PIN entered)")
+                store.event("Bedtime set to $time")
                 finish()
             }
             if (time == current) focus = button
@@ -350,6 +354,7 @@ class PinActivity : Activity() {
                 if (pin == firstNew) {
                     store.setPin(pin)
                     store.note("pin", "PIN saved")
+                    store.event("PIN changed")
                     Toast.makeText(this, "PIN saved", Toast.LENGTH_LONG).show()
                     finish()
                 } else {
@@ -387,6 +392,7 @@ class PinActivity : Activity() {
                     KEY_SHORTS -> store.setShortsGateEnabled(toggleValue)
                 }
                 store.note("setting", "${toggleLabel()} turned ${if (toggleValue) "on" else "off"} (PIN entered)")
+                store.event("${toggleLabel().replaceFirstChar { it.uppercase() }.removePrefix("The ")} turned ${if (toggleValue) "on" else "off"}")
                 finish()
                 return
             }
