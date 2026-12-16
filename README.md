@@ -89,8 +89,8 @@ You only need the TV and its remote. The permission steps depend on your TV make
 tested on every TV, so use the `adb` route below if one of them is missing.
 
 1. On the TV, install **Downloader** (by AFTVnews) from the Play Store and open it.
-2. In its URL box type `github.com/zar-iffs/tuckin-tv/raw/main/releases/TuckInTV-latest.apk` and press Go. This address
-   always gives the newest version (a short Downloader code for it will be added here).
+2. In its URL box type the code **`6265664`** and press Go. It always downloads the newest version
+   (`github.com/zar-iffs/tuckin-tv/raw/main/releases/TuckInTV-latest.apk`, which you can also type in full).
 3. Press Install. If Android blocks it, allow "Install unknown apps" for Downloader, then go back and press Install.
    Open the app (it is also in the apps row). Using a USB drive and a file manager app works the same way.
 4. Press **Set or change PIN** and enter the PIN twice.
