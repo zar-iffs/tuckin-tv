@@ -24,13 +24,13 @@ Installing is a sideload (it is not on the Play Store): get the APK with the Dow
 
 | Home screen | Settings screen |
 |---|---|
-| ![Tuck-In TV in the apps row on the Google TV home screen](docs/screenshots/home-banner.png) | ![Settings screen with the Night lock and Shorts gate switches and the Bedtime button](docs/screenshots/settings.png) |
+| ![Tuck-In TV in the apps row on the Google TV home screen](docs/screenshots/home-banner.png) | ![Settings screen: status headline, Recent list, the Shorts gate and Night lock switches and the Bedtime button](docs/screenshots/settings.png) |
 
 | Bedtime choice | Shorts gate |
 |---|---|
 | ![Bedtime choices after entering the PIN](docs/screenshots/bedtime.png) | ![PIN screen shown when a Short starts](docs/screenshots/shorts-pin.png) |
 
-Taken on a 4K Google TV (TCL 55C655). The TV draws its interface at 1920x1080, so the screenshots are 1080p. The settings screen shows the two switches, the Bedtime button and the buttons, with the status on the left.
+Taken on a 4K Google TV (TCL 55C655). The TV draws its interface at 1920x1080, so the screenshots are 1080p. The settings screen shows the status on the left (headline, the rows and the Recent list) and the two switches, the Bedtime button and the buttons on the right. This shot was taken while a 1-hour snooze was active, so Night lock reads "Paused until 00:21"; normally it reads "ON. Locks at 23:00, opens at 06:00".
 
 ## What it does
 
