@@ -41,6 +41,7 @@ class SetupActivity : Activity() {
     private lateinit var summaryDot: View
     private lateinit var summaryText: TextView
     private lateinit var panel: LinearLayout
+    private lateinit var versionLine: TextView
     private lateinit var nightRow: TvSwitchRow
     private lateinit var shortsRow: TvSwitchRow
     private lateinit var bedtimeButton: Button
@@ -77,7 +78,13 @@ class SetupActivity : Activity() {
         }
         body.addView(panel)
         body.addView(buttons)
+        // The body takes the spare height, so the version line below it sits at the bottom-left of the screen.
+        body.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
         content.addView(body)
+        versionLine = Ui.text(this, "", 13f, DIM).apply {
+            setPadding(Ui.dp(this@SetupActivity, 8), Ui.dp(this@SetupActivity, 4), 0, 0)
+        }
+        content.addView(versionLine)
 
         shortsRow = TvSwitchRow(
             this, "Shorts gate", "Parent PIN to watch YouTube Shorts", 340,
@@ -114,6 +121,7 @@ class SetupActivity : Activity() {
 
         setContentView(ScrollView(this).apply {
             setBackgroundColor(Ui.BACKGROUND)
+            isFillViewport = true
             addView(content)
         })
         setPin.post { setPin.requestFocus() }
@@ -319,8 +327,7 @@ class SetupActivity : Activity() {
             addRow(EventLog.whenLabel(e, now), e.text, if (EventLog.isProblem(e)) AMBER else GREY, labelColor = GREY)
         }
 
-        panel.addView(spacer(16))
-        panel.addView(Ui.text(this, "Version ${versionName()}", 13f, DIM))
+        versionLine.text = "Version ${versionName()}"
         if (showDetails) {
             panel.addView(spacer(12))
             panel.addView(Ui.text(this, "Details", 16f))
