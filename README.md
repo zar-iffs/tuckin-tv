@@ -87,6 +87,8 @@ Nothing leaves the device: the app declares no internet permission.
 
 ## Install
 
+**Panduan dalam Bahasa Melayu (PDF, 2 muka surat, dengan gambar):** [docs/Panduan-Pasang-Tuck-In-TV-BM.pdf](docs/Panduan-Pasang-Tuck-In-TV-BM.pdf). This PDF guide is in Malay.
+
 You only need the TV and its remote. The permission steps depend on your TV maker's Settings and have not been
 tested on every TV, so use the `adb` route below if one of them is missing.
 
@@ -105,12 +107,12 @@ tested on every TV, so use the `adb` route below if one of them is missing.
 ## Install with a computer (adb)
 
 Prefer a computer, or a step above did not work? Download the ready-made APK, no need to build it yourself:
-[`releases/TuckInTV-0.5.5.apk`](releases/TuckInTV-0.5.5.apk)
-(SHA-256 `d1ae1390bcccb906f753dd831904babe7141fc88d106d9c70739a3a8322fcf42`). Then, from a computer in the same folder:
+[`releases/TuckInTV-0.5.6.apk`](releases/TuckInTV-0.5.6.apk)
+(SHA-256 `bbc503f13d1a4e20e0f29aa3e7b84b5f7fb6b23934c83f76222919d4d8b40ecf`). Then, from a computer in the same folder:
 
 ```
 adb connect <TV-IP>:5555
-adb install -r TuckInTV-0.5.5.apk
+adb install -r TuckInTV-0.5.6.apk
 adb shell am start -n my.tuckin.tv/.SetupActivity
 ```
 
@@ -149,8 +151,8 @@ worked (or paste the output), then give the next one. Keep it short and plain.
 
 Facts to use, please do not invent others:
 - Package: my.tuckin.tv. The app has no internet permission.
-- The APK to install is releases/TuckInTV-0.5.5.apk in the repo (download it first).
-- Install: adb connect <TV-IP>:5555, then adb install -r TuckInTV-0.5.5.apk, then
+- The APK to install is releases/TuckInTV-0.5.6.apk in the repo (download it first).
+- Install: adb connect <TV-IP>:5555, then adb install -r TuckInTV-0.5.6.apk, then
   adb shell am start -n my.tuckin.tv/.SetupActivity
 - On the TV, in the app: Set or change PIN (enter it twice).
 - Accessibility service (night lock): Settings > Accessibility > Tuck-In TV > On. If Android

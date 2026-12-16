@@ -61,30 +61,37 @@ class SetupActivity : Activity() {
             setBackgroundColor(Ui.BACKGROUND)
         }
         content.addView(buildHeader())
-        content.addView(buildSummaryLine())
 
+        // Left column: the status headline, the rows and the version line (pinned to its bottom).
+        // Right column: the switches and buttons, starting level with the headline. The version line ends
+        // level with the bottom of the last button, because the left column is as tall as the right one.
         val body = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val left = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
+        }
         panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, Ui.dp(this@SetupActivity, 14), Ui.dp(this@SetupActivity, 24), 0)
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            setPadding(Ui.dp(this@SetupActivity, 8), Ui.dp(this@SetupActivity, 14), Ui.dp(this@SetupActivity, 24), 0)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
         }
+        versionLine = Ui.text(this, "", 13f, DIM).apply {
+            // 6dp at the bottom matches the margin under the last button, so the two bottoms line up.
+            setPadding(Ui.dp(this@SetupActivity, 8), Ui.dp(this@SetupActivity, 4), 0, Ui.dp(this@SetupActivity, 6))
+        }
+        left.addView(buildSummaryLine())
+        left.addView(panel)
+        left.addView(versionLine)
         val buttons = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(
                 Ui.dp(this@SetupActivity, 352),
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = Ui.dp(this@SetupActivity, 8) }
+            )
         }
-        body.addView(panel)
+        body.addView(left)
         body.addView(buttons)
-        // The body takes the spare height, so the version line below it sits at the bottom-left of the screen.
-        body.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
         content.addView(body)
-        versionLine = Ui.text(this, "", 13f, DIM).apply {
-            setPadding(Ui.dp(this@SetupActivity, 8), Ui.dp(this@SetupActivity, 4), 0, 0)
-        }
-        content.addView(versionLine)
 
         shortsRow = TvSwitchRow(
             this, "Shorts gate", "Parent PIN to watch YouTube Shorts", 340,
@@ -135,7 +142,7 @@ class SetupActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             isFocusable = true
             isClickable = true
-            setPadding(Ui.dp(this@SetupActivity, 8), Ui.dp(this@SetupActivity, 4), Ui.dp(this@SetupActivity, 12), Ui.dp(this@SetupActivity, 4))
+            setPadding(Ui.dp(this@SetupActivity, 8), Ui.dp(this@SetupActivity, 4), Ui.dp(this@SetupActivity, 12), 0)
             background = StateListDrawable().apply {
                 addState(
                     intArrayOf(android.R.attr.state_focused),
