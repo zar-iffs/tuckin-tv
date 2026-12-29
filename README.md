@@ -30,7 +30,7 @@ Installing is a sideload (it is not on the Play Store): get the APK with the Dow
 |---|---|
 | ![Bedtime choices after entering the PIN](docs/screenshots/bedtime.png) | ![PIN screen shown when a Short starts](docs/screenshots/shorts-pin.png) |
 
-Taken on a 4K Google TV (TCL 55C655). The TV draws its interface at 1920x1080, so the screenshots are 1080p. The settings screen shows the status on the left (headline, the rows and the Recent list) and the two switches, the Bedtime button and the buttons on the right. This shot was taken while a 1-hour snooze was active, so Night lock reads "Paused until 00:21"; normally it reads "ON. Locks at 23:00, opens at 06:00".
+Taken on a 4K Google TV (TCL 55C655). The TV draws its interface at 1920x1080, so the screenshots are 1080p. The settings screen shows the status on the left (headline, the rows and the Recent list) and the two switches, the Bedtime button and the buttons on the right. This shot was taken after a parent had entered the PIN, so the Shorts gate reads "Allowed until 00:03" and Night lock "Paused until 00:00"; normally they read "ON" and "ON. Locks at 23:00, opens at 06:00".
 
 ## What it does
 
