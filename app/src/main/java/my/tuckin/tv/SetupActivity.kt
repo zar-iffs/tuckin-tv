@@ -157,7 +157,7 @@ class SetupActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             isFocusable = true
             isClickable = true
-            setPadding(Ui.dp(this@SetupActivity, 8), 0, Ui.dp(this@SetupActivity, 12), 0)
+            setPadding(Ui.dp(this@SetupActivity, 8), 0, Ui.dp(this@SetupActivity, 10), 0)
             background = StateListDrawable().apply {
                 addState(
                     intArrayOf(android.R.attr.state_focused),
@@ -183,6 +183,9 @@ class SetupActivity : Activity() {
             val w = paint.measureText("TV")
             paint.shader = LinearGradient(0f, 0f, w, textSize, 0xFFFFF3CF.toInt(), 0xFFF2B65F.toInt(), Shader.TileMode.CLAMP)
         }
+        // The capitals sit a little high in the font's line box: nudge them down to centre on the TV's face.
+        name.translationY = Ui.dp(this, 3).toFloat()
+        tv.translationY = name.translationY
         row.addView(name)
         row.addView(tv)
         return row
