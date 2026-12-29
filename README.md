@@ -107,12 +107,12 @@ tested on every TV, so use the `adb` route below if one of them is missing.
 ## Install with a computer (adb)
 
 Prefer a computer, or a step above did not work? Download the ready-made APK, no need to build it yourself:
-[`releases/TuckInTV-0.5.7.apk`](releases/TuckInTV-0.5.7.apk)
-(SHA-256 `6db97e9f1822a50d1f8bf06dc7cc2c32f2e6abafda06cddc6ba7eb6368495e13`). Then, from a computer in the same folder:
+[`releases/TuckInTV-0.5.8.apk`](releases/TuckInTV-0.5.8.apk)
+(SHA-256 `c7c8759c02eb0059ccc93d0794998b8a981edf3ebbacedd34f5a127d4e9e3d6a`). Then, from a computer in the same folder:
 
 ```
 adb connect <TV-IP>:5555
-adb install -r TuckInTV-0.5.7.apk
+adb install -r TuckInTV-0.5.8.apk
 adb shell am start -n my.tuckin.tv/.SetupActivity
 ```
 
@@ -151,8 +151,8 @@ worked (or paste the output), then give the next one. Keep it short and plain.
 
 Facts to use, please do not invent others:
 - Package: my.tuckin.tv. The app has no internet permission.
-- The APK to install is releases/TuckInTV-0.5.7.apk in the repo (download it first).
-- Install: adb connect <TV-IP>:5555, then adb install -r TuckInTV-0.5.7.apk, then
+- The APK to install is releases/TuckInTV-0.5.8.apk in the repo (download it first).
+- Install: adb connect <TV-IP>:5555, then adb install -r TuckInTV-0.5.8.apk, then
   adb shell am start -n my.tuckin.tv/.SetupActivity
 - On the TV, in the app: Set or change PIN (enter it twice).
 - Accessibility service (night lock): Settings > Accessibility > Tuck-In TV > On. If Android

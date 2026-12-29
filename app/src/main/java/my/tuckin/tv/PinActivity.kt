@@ -153,6 +153,12 @@ class PinActivity : Activity() {
         }
     }
 
+    /** A screen heading in the same font as the app title and the reminder card. */
+    private fun heading(value: String, sizeSp: Float): TextView = Ui.text(this, value, sizeSp).apply {
+        typeface = resources.getFont(R.font.poppins_bold)
+        gravity = Gravity.CENTER
+    }
+
     private fun renderKeypad() {
         val (title, hint) = when (stage) {
             Stage.ENTER_LOCK -> "TV is locked for tonight" to "Parents: enter the PIN to continue"
@@ -169,7 +175,7 @@ class PinActivity : Activity() {
             else -> "" to ""
         }
         // Sized so the whole pad fits a 1080p TV (about 540 dp tall) with room to spare.
-        root.addView(Ui.text(this, title, 28f).apply { gravity = Gravity.CENTER })
+        root.addView(heading(title, 28f))
         root.addView(Ui.text(this, hint, 18f, 0xFFB0B8C0.toInt()).apply {
             gravity = Gravity.CENTER
             setPadding(0, Ui.dp(this@PinActivity, 4), 0, Ui.dp(this@PinActivity, 8))
@@ -208,8 +214,8 @@ class PinActivity : Activity() {
     }
 
     private fun renderChoice() {
-        root.addView(Ui.text(this, "PIN accepted", 34f).apply { gravity = Gravity.CENTER })
-        root.addView(Ui.text(this, "How should tonight go?", 20f, 0xFFB0B8C0.toInt()).apply {
+        root.addView(heading("PIN accepted", 34f))
+        root.addView(Ui.text(this, "How should tonight go?", 20f, GOLD).apply {
             gravity = Gravity.CENTER
             setPadding(0, Ui.dp(this@PinActivity, 8), 0, Ui.dp(this@PinActivity, 24))
         })
@@ -239,8 +245,8 @@ class PinActivity : Activity() {
     }
 
     private fun renderShortsChoice() {
-        root.addView(Ui.text(this, "PIN accepted", 34f).apply { gravity = Gravity.CENTER })
-        root.addView(Ui.text(this, "Allow Shorts for how long? (Back = leave)", 20f, 0xFFB0B8C0.toInt()).apply {
+        root.addView(heading("PIN accepted", 34f))
+        root.addView(Ui.text(this, "Allow Shorts for how long? (Back = leave)", 20f, GOLD).apply {
             gravity = Gravity.CENTER
             setPadding(0, Ui.dp(this@PinActivity, 8), 0, Ui.dp(this@PinActivity, 24))
         })
@@ -260,7 +266,7 @@ class PinActivity : Activity() {
     }
 
     private fun renderBedtimeChoice() {
-        root.addView(Ui.text(this, "PIN accepted", 34f).apply { gravity = Gravity.CENTER })
+        root.addView(heading("PIN accepted", 34f))
         root.addView(Ui.text(this, "The TV locks at bedtime; reminders 60 and 30 min before. Back = cancel.", 18f, 0xFFB0B8C0.toInt()).apply {
             gravity = Gravity.CENTER
             setPadding(0, Ui.dp(this@PinActivity, 8), 0, Ui.dp(this@PinActivity, 16))
@@ -290,7 +296,7 @@ class PinActivity : Activity() {
     }
 
     private fun renderTestOk() {
-        root.addView(Ui.text(this, "PIN is correct", 34f).apply { gravity = Gravity.CENTER })
+        root.addView(heading("PIN is correct", 34f))
         root.addView(Ui.text(this, "The lock screen works. Nothing was changed.", 20f, 0xFFB0B8C0.toInt()).apply {
             gravity = Gravity.CENTER
             setPadding(0, Ui.dp(this@PinActivity, 8), 0, Ui.dp(this@PinActivity, 24))
@@ -439,6 +445,7 @@ class PinActivity : Activity() {
     }
 
     companion object {
+        private const val GOLD = 0xFFF2C879.toInt()
         const val EXTRA_MODE = "mode"
         const val MODE_LOCK = "lock"
         const val MODE_TEST = "test"
