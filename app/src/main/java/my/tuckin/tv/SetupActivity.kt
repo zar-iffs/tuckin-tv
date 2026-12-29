@@ -15,6 +15,7 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -60,11 +61,9 @@ class SetupActivity : Activity() {
             setPadding(Ui.dp(this@SetupActivity, 48), Ui.dp(this@SetupActivity, 12), Ui.dp(this@SetupActivity, 48), Ui.dp(this@SetupActivity, 12))
             setBackgroundColor(Ui.BACKGROUND)
         }
-        content.addView(buildHeader())
-
-        // Left column: the status headline, the rows and the version line (pinned to its bottom).
-        // Right column: the switches and buttons, starting level with the headline. The version line ends
-        // level with the bottom of the last button, because the left column is as tall as the right one.
+        // Left column: the title, the status headline, the rows and the version line (pinned to its bottom).
+        // Right column: the switches and buttons. The title sits level with the first switch card, and the
+        // version line ends level with the bottom of the last button, as the columns are equally tall.
         val body = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val left = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -76,9 +75,24 @@ class SetupActivity : Activity() {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
         }
         versionLine = Ui.text(this, "", 13f, DIM).apply {
-            // 6dp at the bottom matches the margin under the last button, so the two bottoms line up.
-            setPadding(Ui.dp(this@SetupActivity, 8), Ui.dp(this@SetupActivity, 4), 0, Ui.dp(this@SetupActivity, 6))
+            // The button's 6dp margin less the text's own descent, so the letters end level with the button.
+            setPadding(Ui.dp(this@SetupActivity, 8), Ui.dp(this@SetupActivity, 4), 0, Ui.dp(this@SetupActivity, 3))
         }
+        // Same height and margin as a switch card, so the title is centred on the first one.
+        val header = FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this@SetupActivity, CARD_DP)).apply {
+                topMargin = Ui.dp(this@SetupActivity, HEADER_DP + CARD_MARGIN_DP)
+            }
+        }
+        header.addView(
+            buildHeader(),
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER_VERTICAL or Gravity.START,
+            ),
+        )
+        left.addView(header)
         left.addView(buildSummaryLine())
         left.addView(panel)
         left.addView(versionLine)
@@ -88,6 +102,7 @@ class SetupActivity : Activity() {
                 Ui.dp(this@SetupActivity, 352),
                 LinearLayout.LayoutParams.WRAP_CONTENT,
             )
+            setPadding(0, Ui.dp(this@SetupActivity, HEADER_DP), 0, 0)
         }
         body.addView(left)
         body.addView(buttons)
@@ -142,7 +157,7 @@ class SetupActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             isFocusable = true
             isClickable = true
-            setPadding(Ui.dp(this@SetupActivity, 8), Ui.dp(this@SetupActivity, 4), Ui.dp(this@SetupActivity, 12), 0)
+            setPadding(Ui.dp(this@SetupActivity, 8), 0, Ui.dp(this@SetupActivity, 12), 0)
             background = StateListDrawable().apply {
                 addState(
                     intArrayOf(android.R.attr.state_focused),
@@ -381,6 +396,10 @@ class SetupActivity : Activity() {
     }
 
     private companion object {
+        /** Space above the right column, and the size and margin of a [TvSwitchRow]. */
+        const val HEADER_DP = 56
+        const val CARD_DP = 56
+        const val CARD_MARGIN_DP = 4
         const val AMBER = 0xFFF0B64A.toInt()
         const val GREY = 0xFFB0B8C0.toInt()
         const val DIM = 0xFF6B7178.toInt()

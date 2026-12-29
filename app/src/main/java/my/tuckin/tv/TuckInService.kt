@@ -5,19 +5,19 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
-import android.widget.TextView
+import android.view.View
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.Toast
 import my.tuckin.tv.logic.Config
 import my.tuckin.tv.logic.Decision
@@ -121,7 +121,8 @@ class TuckInService : AccessibilityService() {
                     store.setReminders(shown)
                     val mins = decision.minutesToLock
                     showBanner(
-                        getString(R.string.reminder_text, config.lockStart.toString(), mins)
+                        getString(R.string.reminder_title, config.lockStart.toString()),
+                        resources.getQuantityString(R.plurals.reminder_left, mins.toInt(), mins.toInt()),
                     )
                 }
                 is Decision.Lock -> lockNow(frontPackage)
@@ -197,20 +198,15 @@ class TuckInService : AccessibilityService() {
         }
     }
 
-    /** A banner at the top of the screen for a few seconds; falls back to a Toast. */
-    private fun showBanner(text: String) {
+    /**
+     * A card at the top of the screen for a few seconds: the sleepy TV and two short lines. All sizes are
+     * in dp/sp, so it keeps the same proportions on every TV. Falls back to a Toast.
+     */
+    private fun showBanner(title: String, detail: String) {
+        val text = "$title. $detail."
         try {
             val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
-            val view = TextView(this).apply {
-                this.text = text
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
-                setTextColor(Color.WHITE)
-                setPadding(56, 28, 56, 28)
-                background = GradientDrawable().apply {
-                    setColor(0xE6202020.toInt())
-                    cornerRadius = 28f
-                }
-            }
+            val view = bannerView(title, detail)
             val lp = WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.WRAP_CONTENT,
@@ -221,7 +217,7 @@ class TuckInService : AccessibilityService() {
                 PixelFormat.TRANSLUCENT,
             ).apply {
                 gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-                y = 48
+                y = Ui.dp(this@TuckInService, 24)
             }
             wm.addView(view, lp)
             store.note("banner", text)
@@ -237,6 +233,27 @@ class TuckInService : AccessibilityService() {
             store.event("Reminder shown")
             Toast.makeText(this, text, Toast.LENGTH_LONG).show()
         }
+    }
+
+    private fun bannerView(title: String, detail: String): View {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(Ui.dp(context, 18), Ui.dp(context, 14), Ui.dp(context, 30), Ui.dp(context, 14))
+            background = GradientDrawable().apply {
+                setColor(0xF2161B22.toInt())
+                cornerRadius = Ui.dp(context, 18).toFloat()
+            }
+        }
+        card.addView(ImageView(this).apply { setImageResource(R.drawable.icon_mark) })
+        val lines = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(Ui.dp(context, 16), 0, 0, 0)
+        }
+        lines.addView(Ui.text(this, title, 21f).apply { typeface = resources.getFont(R.font.poppins_bold) })
+        lines.addView(Ui.text(this, detail, 17f, 0xFFF2C879.toInt()))
+        card.addView(lines)
+        return card
     }
 
     companion object {

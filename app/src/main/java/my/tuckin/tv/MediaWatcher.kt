@@ -2,6 +2,7 @@ package my.tuckin.tv
 
 import android.content.ComponentName
 import android.content.Context
+import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.os.Handler
@@ -87,10 +88,11 @@ class MediaWatcher : NotificationListenerService() {
             val state = yt?.playbackState
             val code = state?.state ?: -1
             val actions = state?.actions ?: 0L
+            val duration = yt?.metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
             remember(s, yt, code, actions)
 
             val candidate = yt != null && s.shortsGateEnabled() && !s.shortsAllowed() &&
-                ShortsRule.looksLikeShort(code, actions)
+                ShortsRule.looksLikeShort(code, actions, duration)
             if (tracker.observe(candidate, SystemClock.elapsedRealtime()) && yt != null) {
                 gate(s, yt, code, actions)
             }

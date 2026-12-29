@@ -71,11 +71,11 @@ The bedtime is one setting for every night; there is no per-weekday schedule yet
 | Shorts gate | Notification access | What the YouTube TV app reports as "now playing": playing or paused, and which buttons it offers. It never reads a notification. |
 
 YouTube TV draws its own screen, so the screen cannot be read to spot a Short. Instead the Shorts gate uses a
-measured rule: a **playing** YouTube session that offers **neither previous nor next** is a Short. On the test TV a
-Short reported 334 for its available actions and a normal video 382 (the same plus previous and next).
-The rule is a heuristic. A normal video that offers neither would ask for the PIN; a Short that offers them would
-slip through. YouTube can change this in an update. "Last YouTube reading" in the details (select the settings title five times) shows exactly what
-was reported, which is useful for tuning.
+measured rule: a **playing** YouTube session that offers **neither previous nor next** and is **at most 3 minutes
+long** is a Short. On the test TV a Short reported 334 for its available actions and a normal video 382 (the same plus
+previous and next). The previews that autoplay on the home screen also report 334, but with the full video's length.
+The rule is a heuristic. A short video (3 minutes or less) that offers neither, including the home-screen preview of
+one, would ask for the PIN; a Short that offers them, or reports no length, would not be caught.
 
 Nothing leaves the device: the app declares no internet permission.
 
@@ -107,12 +107,12 @@ tested on every TV, so use the `adb` route below if one of them is missing.
 ## Install with a computer (adb)
 
 Prefer a computer, or a step above did not work? Download the ready-made APK, no need to build it yourself:
-[`releases/TuckInTV-0.5.6.apk`](releases/TuckInTV-0.5.6.apk)
-(SHA-256 `bbc503f13d1a4e20e0f29aa3e7b84b5f7fb6b23934c83f76222919d4d8b40ecf`). Then, from a computer in the same folder:
+[`releases/TuckInTV-0.5.7.apk`](releases/TuckInTV-0.5.7.apk)
+(SHA-256 `6db97e9f1822a50d1f8bf06dc7cc2c32f2e6abafda06cddc6ba7eb6368495e13`). Then, from a computer in the same folder:
 
 ```
 adb connect <TV-IP>:5555
-adb install -r TuckInTV-0.5.6.apk
+adb install -r TuckInTV-0.5.7.apk
 adb shell am start -n my.tuckin.tv/.SetupActivity
 ```
 
@@ -151,8 +151,8 @@ worked (or paste the output), then give the next one. Keep it short and plain.
 
 Facts to use, please do not invent others:
 - Package: my.tuckin.tv. The app has no internet permission.
-- The APK to install is releases/TuckInTV-0.5.6.apk in the repo (download it first).
-- Install: adb connect <TV-IP>:5555, then adb install -r TuckInTV-0.5.6.apk, then
+- The APK to install is releases/TuckInTV-0.5.7.apk in the repo (download it first).
+- Install: adb connect <TV-IP>:5555, then adb install -r TuckInTV-0.5.7.apk, then
   adb shell am start -n my.tuckin.tv/.SetupActivity
 - On the TV, in the app: Set or change PIN (enter it twice).
 - Accessibility service (night lock): Settings > Accessibility > Tuck-In TV > On. If Android
@@ -190,7 +190,7 @@ Do not tell me to run any command that is not listed above without explaining wh
 
 - **Tested on one TV only** (TCL 55C655, Google TV). There, normal videos and a live stream played without the PIN
   screen, and a Short paused, asked for the PIN and resumed after "Allow 30 minutes". Premieres and other unusual
-  videos have not been tried; if one offers neither previous nor next, it would be treated as a Short and ask for the PIN.
+  videos have not been tried; if one is 3 minutes or less and offers neither previous nor next, it would be treated as a Short and ask for the PIN.
 - **Shorts detection is a heuristic** that depends on what the YouTube TV app reports (see above). A YouTube update
   could change it. Only the YouTube TV app is checked.
 - **Pausing is best effort;** some apps ignore it.
