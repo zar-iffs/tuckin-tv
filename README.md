@@ -36,7 +36,7 @@ Taken on a 4K Google TV (TCL 55C655). The TV draws its interface at 1920x1080, s
 
 **Night lock**
 - Reminder banners 60 and 30 minutes before bedtime (22:00 and 22:30 with the default 23:00 bedtime),
-  for example "The TV will lock at 23:00 (in 30 min)."
+  a card with the app's icon reading "TV locks at 23:00" and "30 minutes left".
 - From bedtime to 06:00 it pauses playback and puts a PIN screen over whatever is on.
 - After a correct PIN a parent chooses: remind again in 30 minutes, remind again in 1 hour,
   or off for the rest of the night (until 06:00).
@@ -44,7 +44,9 @@ Taken on a 4K Google TV (TCL 55C655). The TV draws its interface at 1920x1080, s
 **Shorts gate**
 - When the YouTube TV app plays a Short, it is paused and a PIN screen appears.
 - After a correct PIN a parent chooses to allow Shorts for 30 minutes or 1 hour.
-  Back on the PIN screen goes to the home screen and leaves the Short paused.
+  Back on the PIN screen leaves the Short and returns to YouTube.
+- Tip: turn off video previews in YouTube on the TV (menu, **Settings**, **Previews**, **Off**). A preview of a
+  video 3 minutes or shorter looks the same to the app as a Short, so it can bring up the PIN screen.
 
 **Settings screen**
 - Two switches, "Night lock" and "Shorts gate", styled like Android TV's own settings.
@@ -107,12 +109,12 @@ tested on every TV, so use the `adb` route below if one of them is missing.
 ## Install with a computer (adb)
 
 Prefer a computer, or a step above did not work? Download the ready-made APK, no need to build it yourself:
-[`releases/TuckInTV-0.5.8.apk`](releases/TuckInTV-0.5.8.apk)
-(SHA-256 `c7c8759c02eb0059ccc93d0794998b8a981edf3ebbacedd34f5a127d4e9e3d6a`). Then, from a computer in the same folder:
+[`releases/TuckInTV-0.5.9.apk`](releases/TuckInTV-0.5.9.apk)
+(SHA-256 `f8898f0f32541d41b96bc9a9133fe7d741fad208de9b840cca9416549add3b07`). Then, from a computer in the same folder:
 
 ```
 adb connect <TV-IP>:5555
-adb install -r TuckInTV-0.5.8.apk
+adb install -r TuckInTV-0.5.9.apk
 adb shell am start -n my.tuckin.tv/.SetupActivity
 ```
 
@@ -151,8 +153,8 @@ worked (or paste the output), then give the next one. Keep it short and plain.
 
 Facts to use, please do not invent others:
 - Package: my.tuckin.tv. The app has no internet permission.
-- The APK to install is releases/TuckInTV-0.5.8.apk in the repo (download it first).
-- Install: adb connect <TV-IP>:5555, then adb install -r TuckInTV-0.5.8.apk, then
+- The APK to install is releases/TuckInTV-0.5.9.apk in the repo (download it first).
+- Install: adb connect <TV-IP>:5555, then adb install -r TuckInTV-0.5.9.apk, then
   adb shell am start -n my.tuckin.tv/.SetupActivity
 - On the TV, in the app: Set or change PIN (enter it twice).
 - Accessibility service (night lock): Settings > Accessibility > Tuck-In TV > On. If Android

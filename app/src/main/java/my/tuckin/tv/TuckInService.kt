@@ -91,14 +91,18 @@ class TuckInService : AccessibilityService() {
     private fun leaveShort() {
         val front = lastFront
         if (front == null || front !in config.shortsPackages) return
-        handler.postDelayed({
-            try {
-                performGlobalAction(GLOBAL_ACTION_BACK)
-                store.note("shorts", "Back pressed on the PIN screen: left the Short")
-            } catch (t: Throwable) {
-                store.note("error", "leave Short failed: ${t.javaClass.simpleName}")
-            }
-        }, LEAVE_DELAY_MS)
+        // Two presses: a Short opened from the Shorts tab needs both to reach YouTube home. One opened
+        // from a home row is already there after the first, where the second only moves to the side menu.
+        for (press in 0..1) {
+            handler.postDelayed({
+                try {
+                    performGlobalAction(GLOBAL_ACTION_BACK)
+                    store.note("shorts", "Back pressed on the PIN screen: left the Short")
+                } catch (t: Throwable) {
+                    store.note("error", "leave Short failed: ${t.javaClass.simpleName}")
+                }
+            }, LEAVE_DELAY_MS + press * SECOND_BACK_MS)
+        }
     }
 
     private fun isIgnored(pkg: String): Boolean =
@@ -275,6 +279,7 @@ class TuckInService : AccessibilityService() {
         }
 
         private const val LEAVE_DELAY_MS = 400L
+        private const val SECOND_BACK_MS = 800L
         private const val TICK_MS = 20_000L
         private const val MIN_RELAUNCH_MS = 2_000L
         private const val BANNER_MS = 12_000L
